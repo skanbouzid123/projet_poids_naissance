@@ -64,20 +64,20 @@ ol.lof li.sep { height: 9pt; }
 
 /* Chapitres et sections */
 h1.chap { break-before: page; string-set: runleft attr(data-run-left);
-          font-size: 21pt; font-weight: bold; margin: 6mm 0 7mm; line-height: 1.2; }
-h1.chap .chapnum { display: block; font-size: 17pt; margin-bottom: 5mm; }
+          font-size: 21pt; font-weight: bold; margin: 2mm 0 6mm; line-height: 1.2; }
+h1.chap .chapnum { display: block; font-size: 17pt; margin-bottom: 3mm; }
 h1.chap .chaptitle { display: block; string-set: runright attr(data-run); }
 .chapstart .pagedjs_margin-top-left, .chapstart .pagedjs_margin-top-right,
 .chapstart .pagedjs_margin-top-left *, .chapstart .pagedjs_margin-top-right * { visibility: hidden; border-color: transparent; }
 h2.sec { font-size: 13pt; font-weight: bold; margin: 12pt 0 6pt; break-after: avoid; }
 h2.sec .secnum { display: inline-block; min-width: 2.4em; }
 h2.annex { margin-top: 18pt; }
-h1.chap.flow { break-before: auto; margin-top: 14mm; }
+.chapconcl { break-inside: avoid; }
 ul, ol.q { margin: 4pt 0 8pt; padding-left: 1.6em; }
 ul { list-style: none; }
 ul > li { position: relative; }
 ul > li::before { content: "—"; position: absolute; left: -1.5em; }
-ul li, ol li { margin: 2pt 0; text-align: justify; }
+ul li, ol li { margin: 1pt 0; text-align: justify; }
 .refs li { margin: 5pt 0; }
 
 /* Figures */
@@ -248,13 +248,14 @@ clair et âge au carré. Le fichier original est conservé intact ; le jeu netto
 l'échantillon) pour les modèles M1 à M4, 4 255 lorsque les variables du père sont ajoutées.</p>
 <div class="tbl"><p class="tcap" id="h8">Tableau 1.2 – <span class="ttitle">Audit des incohérences et décisions de nettoyage</span></p><table><thead><tr><th>Contrôle</th><th>Nombre de cas</th><th>Décision</th></tr></thead><tbody><tr><td>fage == 0 (âge du père = 0, code manquant)</td><td>294</td><td>→ NA</td></tr><tr><td>fedu == 0 (éducation du père = 0)</td><td>251</td><td>→ NA</td></tr><tr><td>medu == 0 (éducation de la mère = 0)</td><td>42</td><td>→ NA</td></tr><tr><td>order == 0 alors que fbaby == 0</td><td>4</td><td>→ NA</td></tr><tr><td>order == 4 (modalité absente du codage)</td><td>0</td><td>(aucun cas)</td></tr><tr><td>prenatal >= 1 mais nprenatal == 0</td><td>12</td><td>nprenatal → NA</td></tr><tr><td>fbaby == 0 mais monthslb == 0</td><td>212</td><td>→ NA</td></tr><tr><td>fbaby == 1 mais deadkids == 1</td><td>409</td><td>variable non utilisée en régression</td></tr><tr><td>msmoke incohérent avec mbsmoke</td><td>0</td><td>OK</td></tr><tr><td>prenatal1 incohérent avec prenatal</td><td>0</td><td>OK</td></tr><tr><td>lbweight incohérent avec bweight < 2500</td><td>1</td><td>conservé (seuil ≤ 2 500 g)</td></tr><tr><td>bweight < 1000 g (extrême, plausible)</td><td>27</td><td>conservés, testés en §3.2</td></tr><tr><td>bweight > 4500 g (macrosomie, plausible)</td><td>84</td><td>conservés, testés en §3.2</td></tr><tr><td>mage < 16 ans</td><td>48</td><td>conservés</td></tr><tr><td>nprenatal > 25 visites</td><td>5</td><td>conservés</td></tr></tbody></table></div>
 
-<h2 class="sec" id="h9"><span class="secnum">1.5</span>Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec" id="h9"><span class="secnum">1.5</span>Conclusion du chapitre</h2>
 <p>Ce chapitre a présenté les données <code>cattaneo2</code> (4 642 naissances uniques en Pennsylvanie), la
 variable étudiée (poids de naissance), la variable explicative principale (tabagisme maternel et son intensité)
 et six hypothèses sur le sens des relations. L'audit a mis au jour des zéros codant des non-réponses et quelques
 incohérences, recodés en valeurs manquantes ; les valeurs extrêmes plausibles ont été conservées. Les modèles
 principaux reposent sur 4 589 observations complètes (98,9 % de l'échantillon), ce qui limite le risque de
 biais de sélection.</p>
+</div>
 <h1 class="chap" id="h10" data-run-left="Chapitre 2" ><span class="chapnum">Chapitre 2</span><span class="chaptitle" data-run="Analyse descriptive et bivariée">Analyse descriptive et bivariée</span></h1>
 <h2 class="sec" id="h11"><span class="secnum">2.1</span>Statistiques descriptives</h2>
 <p><b>La variable Y.</b> Le poids de naissance a une moyenne de 3 361,7 g, une médiane de
@@ -319,13 +320,14 @@ l'alcool (−175 g). Ces comparaisons restent bivariées : comme les fumeuses so
 souvent non mariées et moins diplômées, l'écart de −275 g mélange l'effet du tabac et celui de ces
 caractéristiques. La régression multiple permet de les séparer.</p>
 
-<h2 class="sec" id="h22"><span class="secnum">2.4</span>Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec" id="h22"><span class="secnum">2.4</span>Conclusion du chapitre</h2>
 <p>Le poids de naissance moyen est de 3 362 g, avec une distribution asymétrique à gauche. Les bébés de
 fumeuses (18,6 % des mères) pèsent 275 g de moins en moyenne, et le poids baisse
 à chaque palier d'intensité. Mais les fumeuses sont aussi plus jeunes, moins souvent mariées et moins diplômées,
 et les variables explicatives sont corrélées entre elles sans multicollinéarité gênante (VIF &lt; 3). L'écart
 brut mélange donc l'effet du tabac et celui du profil des fumeuses : c'est ce que la modélisation multivariée
 du chapitre suivant permet de démêler.</p>
+</div>
 <h1 class="chap" id="h23" data-run-left="Chapitre 3" ><span class="chapnum">Chapitre 3</span><span class="chaptitle" data-run="Modélisation économétrique">Modélisation économétrique</span></h1>
 <h2 class="sec" id="h24"><span class="secnum">3.1</span>Analyse de régression</h2>
 <p><b>Spécification.</b> On estime par MCO le modèle linéaire
@@ -430,13 +432,14 @@ plausible est l'effet d'une <b>exposition cumulée</b> : les mères plus âgées
 depuis plus longtemps. Ces différences doivent être lues avec prudence : certains groupes sont petits
 (intervalles larges) et cinq comparaisons sont effectuées, ce qui augmente le risque de faux positifs.</p>
 
-<h2 class="sec" id="h34"><span class="secnum">3.4</span>Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec" id="h34"><span class="secnum">3.4</span>Conclusion du chapitre</h2>
 <p>Toutes choses égales par ailleurs, le tabagisme maternel est associé à une baisse du poids de naissance
 d'environ 229 g (modèle M3, IC à 95 % [−274 ; −185] g), à un effet croissant avec
 le nombre de cigarettes et à un risque de faible poids presque doublé. Ce résultat résiste aux biais testés
 (variable omise, contrôle endogène, valeurs influentes, hétéroscédasticité) et à toutes les méthodes
 alternatives (entre −215 et −265 g). L'effet se retrouve dans les sous-groupes de taille suffisante ; il est
 plus marqué chez les mères plus âgées et pour les naissances de rang 2 ou plus.</p>
+</div>
 <h1 class="chap" id="h35" data-run-left="Chapitre 4" ><span class="chapnum">Chapitre 4</span><span class="chaptitle" data-run="Analyses factorielles">Analyses factorielles</span></h1>
 <h2 class="sec" id="h36"><span class="secnum">4.1</span>Analyse en composantes principales (ACP)</h2>
 <p>L'ACP résume les liaisons entre les sept variables quantitatives (poids, âge et études de chaque parent,
@@ -494,12 +497,13 @@ visuellement que tabac, faible poids et désavantage social forment un même pro
 confusion que la régression multiple a permis de démêler : une partie, mais une partie seulement, de
 l'association brute entre tabac et poids passe par ce profil social.</p>
 
-<h2 class="sec" id="h45"><span class="secnum">4.3</span>Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec" id="h45"><span class="secnum">4.3</span>Conclusion du chapitre</h2>
 <p>L'ACP résume les variables quantitatives en trois axes (73,4 % de l'inertie) : maturité et
 capital socio-économique du couple, taille de la famille opposée au suivi, santé néonatale. Le poids y apparaît
 presque indépendant des caractéristiques démographiques. L'ACM fait ressortir un axe de précarité sociale sur
 lequel se regroupent tabagisme, faible poids et désavantage social. Ces analyses descriptives illustrent le
 risque de confusion traité au chapitre 3, sans établir de lien causal.</p>
+</div>
 <h1 class="chap" id="h46" data-run-left="Chapitre 5" ><span class="chapnum">Chapitre 5</span><span class="chaptitle" data-run="Discussion et limites">Discussion et limites</span></h1>
 <h2 class="sec" id="h47"><span class="secnum">5.1</span>Discussion et interprétation</h2>
 <p>Les résultats convergent. D'abord, le tabagisme maternel est associé à une réduction du poids de naissance
@@ -536,11 +540,11 @@ concernent que la Pennsylvanie ; la prévalence du tabagisme a fortement baissé
 fait perdre de l'information, et les modalités rares sont mal représentées.</li>
 </ul>
 
-<h2 class="sec" id="h49"><span class="secnum">5.3</span>Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec" id="h49"><span class="secnum">5.3</span>Conclusion du chapitre</h2>
 <p>Les résultats convergent vers un effet négatif, dose-dépendant et robuste du tabagisme maternel, d'environ
-230 g, cohérent avec la littérature. Il ne peut toutefois pas être tenu pour strictement causal : les données sont
-observationnelles, la durée de gestation et plusieurs facteurs de confusion ne sont pas observés, et le tabac
-est auto-déclaré.</p>
+230 g, cohérent avec la littérature. Il n'est toutefois pas strictement causal : données observationnelles,
+durée de gestation et plusieurs facteurs de confusion non observés, tabac auto-déclaré.</p>
+</div>
 <h1 class="chap nonum" id="h50" data-run-left="Conclusion générale et recommandations" ><span class="chaptitle" data-run="">Conclusion générale et recommandations</span></h1>
 <p>Ce projet visait à mesurer l'effet du tabagisme maternel sur le poids de naissance et à en évaluer la
 robustesse. Sur 4 642 naissances de Pennsylvanie, les bébés de mères fumeuses pèsent en moyenne 275 g de moins ;
@@ -557,7 +561,7 @@ récentes (fichiers de natalité du CDC), intégrer la durée de gestation pour 
 stratégies quasi-expérimentales (variations des taxes sur le tabac comme instrument, comparaisons entre enfants
 d'une même mère) pour établir la causalité.</p>
 
-<h1 class="chap nonum flow" id="h51" data-run-left="Bibliographie et source des données" ><span class="chaptitle" data-run="">Bibliographie et source des données</span></h1>
+<h1 class="chap nonum" id="h51" data-run-left="Bibliographie et source des données" ><span class="chaptitle" data-run="">Bibliographie et source des données</span></h1>
 <ul class="refs">
 <li>Almond, D., Chay, K. Y. et Lee, D. S. (2005). The costs of low birth weight. <i>Quarterly Journal of
 Economics</i>, 120(3), 1031-1083.</li>

@@ -364,13 +364,14 @@ fq_df = pd.DataFrame({"Variable": fq.variable.map(vlab), "Modalité": fq.modalit
                       "Effectif": [f(x, 0) for x in fq.effectif], "%": [f(x * 100, 1) for x in fq.frequence]})
 half = len(fq_df) // 2 + 1
 H.append(f"""
-<h2 class="sec">Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec">Conclusion du chapitre</h2>
 <p>Ce chapitre a présenté les données <code>cattaneo2</code> (4 642 naissances uniques en Pennsylvanie), la
 variable étudiée (poids de naissance), la variable explicative principale (tabagisme maternel et son intensité)
 et six hypothèses sur le sens des relations. L'audit a mis au jour des zéros codant des non-réponses et quelques
 incohérences, recodés en valeurs manquantes ; les valeurs extrêmes plausibles ont été conservées. Les modèles
 principaux reposent sur 4 589 observations complètes (98,9 % de l'échantillon), ce qui limite le risque de
 biais de sélection.</p>
+</div>
 <h1 class="chap" data-n="2">Analyse descriptive et bivariée</h1>
 <h2 class="sec">Statistiques descriptives</h2>
 <p><b>La variable Y.</b> Le poids de naissance a une moyenne de {f(bw['mean'],1)} g, une médiane de
@@ -469,13 +470,14 @@ caractéristiques. La régression multiple permet de les séparer.</p>
 
 f_age = s6["F_age"]
 H.append(f"""
-<h2 class="sec">Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec">Conclusion du chapitre</h2>
 <p>Le poids de naissance moyen est de {f(bw['mean'],0)} g, avec une distribution asymétrique à gauche. Les bébés de
 fumeuses ({f(share_smk*100,1)} % des mères) pèsent {f(abs(s5['diff']),0)} g de moins en moyenne, et le poids baisse
 à chaque palier d'intensité. Mais les fumeuses sont aussi plus jeunes, moins souvent mariées et moins diplômées,
 et les variables explicatives sont corrélées entre elles sans multicollinéarité gênante (VIF &lt; 3). L'écart
 brut mélange donc l'effet du tabac et celui du profil des fumeuses : c'est ce que la modélisation multivariée
 du chapitre suivant permet de démêler.</p>
+</div>
 <h1 class="chap" data-n="3">Modélisation économétrique</h1>
 <h2 class="sec">Analyse de régression</h2>
 <p><b>Spécification.</b> On estime par MCO le modèle linéaire
@@ -616,13 +618,14 @@ l_df = pd.DataFrame({"Variable": [lab_short[i] for i in load.index],
                      **{f"Contrib. {c} (%)": [f(x, 1) for x in contrib_pca[c]] for c in ["CP1", "CP2", "CP3"]}})
 ms = s9["mean_scores_smoke"]
 H.append(f"""
-<h2 class="sec">Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec">Conclusion du chapitre</h2>
 <p>Toutes choses égales par ailleurs, le tabagisme maternel est associé à une baisse du poids de naissance
 d'environ {f(abs(b_s[0]),0)} g (modèle M3, IC à 95 % [{f(ci_lo,0)} ; {f(ci_hi,0)}] g), à un effet croissant avec
 le nombre de cigarettes et à un risque de faible poids presque doublé. Ce résultat résiste aux biais testés
 (variable omise, contrôle endogène, valeurs influentes, hétéroscédasticité) et à toutes les méthodes
 alternatives (entre −215 et −265 g). L'effet se retrouve dans les sous-groupes de taille suffisante ; il est
 plus marqué chez les mères plus âgées et pour les naissances de rang 2 ou plus.</p>
+</div>
 <h1 class="chap" data-n="4">Analyses factorielles</h1>
 <h2 class="sec">Analyse en composantes principales (ACP)</h2>
 <p>L'ACP résume les liaisons entre les sept variables quantitatives (poids, âge et études de chaque parent,
@@ -698,12 +701,13 @@ l'association brute entre tabac et poids passe par ce profil social.</p>
 """)
 
 H.append(f"""
-<h2 class="sec">Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec">Conclusion du chapitre</h2>
 <p>L'ACP résume les variables quantitatives en trois axes ({f(e.pct_cumule[2],1)} % de l'inertie) : maturité et
 capital socio-économique du couple, taille de la famille opposée au suivi, santé néonatale. Le poids y apparaît
 presque indépendant des caractéristiques démographiques. L'ACM fait ressortir un axe de précarité sociale sur
 lequel se regroupent tabagisme, faible poids et désavantage social. Ces analyses descriptives illustrent le
 risque de confusion traité au chapitre 3, sans établir de lien causal.</p>
+</div>
 <h1 class="chap" data-n="5">Discussion et limites</h1>
 <h2 class="sec">Discussion et interprétation</h2>
 <p>Les résultats convergent. D'abord, le tabagisme maternel est associé à une réduction du poids de naissance
@@ -744,11 +748,11 @@ fait perdre de l'information, et les modalités rares sont mal représentées.</
 """)
 
 H.append(f"""
-<h2 class="sec">Conclusion du chapitre</h2>
+<div class="chapconcl"><h2 class="sec">Conclusion du chapitre</h2>
 <p>Les résultats convergent vers un effet négatif, dose-dépendant et robuste du tabagisme maternel, d'environ
-230 g, cohérent avec la littérature. Il ne peut toutefois pas être tenu pour strictement causal : les données sont
-observationnelles, la durée de gestation et plusieurs facteurs de confusion ne sont pas observés, et le tabac
-est auto-déclaré.</p>
+230 g, cohérent avec la littérature. Il n'est toutefois pas strictement causal : données observationnelles,
+durée de gestation et plusieurs facteurs de confusion non observés, tabac auto-déclaré.</p>
+</div>
 <h1 class="chap nonum">Conclusion générale et recommandations</h1>
 <p>Ce projet visait à mesurer l'effet du tabagisme maternel sur le poids de naissance et à en évaluer la
 robustesse. Sur 4 642 naissances de Pennsylvanie, les bébés de mères fumeuses pèsent en moyenne 275 g de moins ;
@@ -767,7 +771,7 @@ d'une même mère) pour établir la causalité.</p>
 """)
 
 H.append("""
-<h1 class="chap nonum flow">Bibliographie et source des données</h1>
+<h1 class="chap nonum">Bibliographie et source des données</h1>
 <ul class="refs">
 <li>Almond, D., Chay, K. Y. et Lee, D. S. (2005). The costs of low birth weight. <i>Quarterly Journal of
 Economics</i>, 120(3), 1031-1083.</li>
@@ -967,20 +971,20 @@ ol.lof li.sep { height: 9pt; }
 
 /* Chapitres et sections */
 h1.chap { break-before: page; string-set: runleft attr(data-run-left);
-          font-size: 21pt; font-weight: bold; margin: 6mm 0 7mm; line-height: 1.2; }
-h1.chap .chapnum { display: block; font-size: 17pt; margin-bottom: 5mm; }
+          font-size: 21pt; font-weight: bold; margin: 2mm 0 6mm; line-height: 1.2; }
+h1.chap .chapnum { display: block; font-size: 17pt; margin-bottom: 3mm; }
 h1.chap .chaptitle { display: block; string-set: runright attr(data-run); }
 .chapstart .pagedjs_margin-top-left, .chapstart .pagedjs_margin-top-right,
 .chapstart .pagedjs_margin-top-left *, .chapstart .pagedjs_margin-top-right * { visibility: hidden; border-color: transparent; }
 h2.sec { font-size: 13pt; font-weight: bold; margin: 12pt 0 6pt; break-after: avoid; }
 h2.sec .secnum { display: inline-block; min-width: 2.4em; }
 h2.annex { margin-top: 18pt; }
-h1.chap.flow { break-before: auto; margin-top: 14mm; }
+.chapconcl { break-inside: avoid; }
 ul, ol.q { margin: 4pt 0 8pt; padding-left: 1.6em; }
 ul { list-style: none; }
 ul > li { position: relative; }
 ul > li::before { content: "—"; position: absolute; left: -1.5em; }
-ul li, ol li { margin: 2pt 0; text-align: justify; }
+ul li, ol li { margin: 1pt 0; text-align: justify; }
 .refs li { margin: 5pt 0; }
 
 /* Figures */
