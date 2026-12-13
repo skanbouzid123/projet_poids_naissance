@@ -1,0 +1,5 @@
+test,statistique,p_value
+Breusch-Pagan,97.2888,1.88801e-15
+White,344.696,3.09861e-34
+RESET (puissances 2-3),16.6647,6.14967e-08
+Jarque-Bera résidus,1299.39,6.91969e-283

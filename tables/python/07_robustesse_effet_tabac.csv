@@ -1,0 +1,15 @@
+specification,effet_tabac,se,n
+M1 simple (sans contrôle),-274.063,21.3795,4589
+M2 socio-démographique,-219.476,22.6827,4589
+M3 complet,-229.482,22.6017,4589
+M3 sans nprenatal,-237.541,22.9557,4589
+M5 + caractéristiques du père,-233.991,24.2362,4255
+M3 sans obs. influentes (Cook>4/n),-215.655,18.1249,4336
+M3 régression robuste (Huber),-224.444,20.4264,4589
+M3 régression quantile q=0.1,-257.913,37.3354,4589
+M3 régression quantile q=0.25,-222.217,27.3494,4589
+M3 régression quantile q=0.5,-215.414,23.6882,4589
+M3 régression quantile q=0.75,-230.989,26.2657,4589
+M3 régression quantile q=0.9,-264.961,34.8673,4589
+ATE ajustement par régression,-229.231,,4589
+ATE pondération IPW,-235.217,,4589

@@ -1,0 +1,18 @@
+variable,role,type,definition,signe_attendu
+bweight,Y,quantitative,Poids de naissance (g),variable endogène
+mbsmoke,X principal,binaire,Mère fumeuse pendant la grossesse,-
+msmoke,X principal,ordinale (4),"Intensité : 0, 1-5, 6-10, 11+ cig/j",- (dose-réponse)
+mage,X,quantitative,Âge de la mère,+ puis - (concave)
+medu,X,quantitative,Années d'études de la mère,+
+mmarried,X,binaire,Mère mariée,+
+fbaby,X,binaire,Premier enfant,-
+prenatal1,X,binaire,1re visite prénatale au 1er trimestre,+
+nprenatal,X,quantitative,Nombre de visites prénatales,+ (endogène ?)
+alcohol,X,binaire,Alcool pendant la grossesse,-
+mrace,X,binaire,Mère blanche,+
+mhisp,X,binaire,Mère hispanique,?
+foreign,X,binaire,Mère née à l'étranger,+ (healthy immigrant)
+fage,X (contrôle),quantitative,Âge du père,?
+fedu,X (contrôle),quantitative,Années d'études du père,+
+order,X (ACP),quantitative,Rang de naissance,+
+lbweight,Y binaire,binaire,Poids < 2 500 g,+ avec tabac

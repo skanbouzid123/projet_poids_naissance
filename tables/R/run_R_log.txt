@@ -1,0 +1,475 @@
+
+==============================================================================
+AUDIT DES DONNÉES
+==============================================================================
+Dimensions : 4642 23 
+'data.frame':	4642 obs. of  23 variables:
+ $ bweight   : int  3459 3260 3572 2948 2410 3147 3799 3629 2835 3880 ...
+ $ mmarried  : int  1 0 1 1 1 0 1 1 1 1 ...
+ $ mhisp     : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ fhisp     : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ foreign   : int  0 1 1 0 0 0 0 0 0 0 ...
+ $ alcohol   : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ deadkids  : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ mage      : int  24 20 22 26 20 27 27 24 21 30 ...
+ $ medu      : int  14 10 9 12 12 12 12 12 12 15 ...
+ $ fage      : int  28 0 30 30 21 40 29 33 24 33 ...
+ $ fedu      : int  16 0 9 12 14 12 14 12 9 15 ...
+ $ nprenatal : int  10 6 10 10 12 9 16 11 20 9 ...
+ $ monthslb  : int  30 42 17 34 0 0 29 0 0 27 ...
+ $ order     : int  2 3 3 2 1 1 3 1 1 2 ...
+ $ msmoke    : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ mbsmoke   : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ mrace     : int  1 0 1 1 1 1 1 1 1 1 ...
+ $ frace     : int  1 0 1 1 1 1 1 1 1 1 ...
+ $ prenatal  : int  1 1 1 1 1 1 1 1 1 1 ...
+ $ birthmonth: int  12 7 3 1 3 4 12 6 6 12 ...
+ $ lbweight  : int  0 0 0 0 1 0 0 0 0 0 ...
+ $ fbaby     : int  0 0 0 0 1 1 0 1 1 0 ...
+ $ prenatal1 : int  1 1 1 1 1 1 1 1 1 1 ...
+              type n_NA n_zero min  max n_unique
+bweight    integer    0      0 340 5500      732
+mmarried   integer    0   1394   0    1        2
+mhisp      integer    0   4484   0    1        2
+fhisp      integer    0   4470   0    1        2
+foreign    integer    0   4394   0    1        2
+alcohol    integer    0   4492   0    1        2
+deadkids   integer    0   3438   0    1        2
+mage       integer    0      0  13   45       33
+medu       integer    0     42   0   17       18
+fage       integer    0    294   0   60       46
+fedu       integer    0    251   0   17       17
+nprenatal  integer    0     82   0   40       30
+monthslb   integer    0   2245   0  272      173
+order      integer    0      4   0   12       12
+msmoke     integer    0   3778   0    3        4
+mbsmoke    integer    0   3778   0    1        2
+mrace      integer    0    740   0    1        2
+frace      integer    0    865   0    1        2
+prenatal   integer    0     70   0    3        4
+birthmonth integer    0      0   1   12       12
+lbweight   integer    0   4362   0    1        2
+fbaby      integer    0   2609   0    1        2
+prenatal1  integer    0    922   0    1        2
+Doublons exacts : 0 
+                                             n
+fage == 0 (âge du père = 0, code manquant) 294
+fedu == 0 (éducation du père = 0)          251
+medu == 0 (éducation de la mère = 0)        42
+order == 0 alors que fbaby == 0              4
+order == 4 (modalité absente du codage)      0
+prenatal >= 1 mais nprenatal == 0           12
+fbaby == 0 mais monthslb == 0              212
+fbaby == 1 mais deadkids == 1              409
+msmoke incohérent avec mbsmoke               0
+prenatal1 incohérent avec prenatal           0
+lbweight incohérent avec bweight < 2500      1
+bweight < 1000 g (extrême, plausible)       27
+bweight > 4500 g (macrosomie, plausible)    84
+mage < 16 ans                               48
+nprenatal > 25 visites                       5
+     medu      fage      fedu nprenatal  monthslb     order  medu_cat 
+       42       294       251        12      2245         4        42 
+Jeu nettoyé identique à la version Python (variables numériques) : TRUE 
+
+==============================================================================
+SECTION 1 — PRÉSENTATION
+==============================================================================
+Observations : 4642 ; variables : 23 
+Part de mères fumeuses : 0.1861
+Poids moyen : 3361.7 g
+
+==============================================================================
+SECTION 2 — VARIABLES ET HYPOTHÈSES
+==============================================================================
+    variable         role         signe_attendu
+1    bweight            Y     variable endogène
+2    mbsmoke  X principal                     -
+3     msmoke  X principal      - (dose-réponse)
+4       mage            X    + puis - (concave)
+5       medu            X                     +
+6   mmarried            X                     +
+7      fbaby            X                     -
+8  prenatal1            X                     +
+9  nprenatal            X        + (endogène ?)
+10   alcohol            X                     -
+11     mrace            X                     +
+12     mhisp            X                     ?
+13   foreign            X + (healthy immigrant)
+14      fage X (contrôle)                     ?
+15      fedu X (contrôle)                     +
+16     order      X (ACP)                     +
+17  lbweight    Y binaire          + avec tabac
+
+==============================================================================
+SECTION 3 — STATISTIQUES UNIVARIÉES
+==============================================================================
+          count    mean    std min  q25 median  q75  max skewness kurtosis_exces   cv
+bweight    4642 3361.68 578.82 340 3033   3390 3725 5500    -0.79           2.79 0.17
+mage       4642   26.50   5.62  13   22     26   30   45     0.15          -0.40 0.21
+medu       4600   12.81   2.22   1   12     12   14   17     0.02           0.56 0.17
+fage       4348   29.11   6.30  14   25     29   33   60     0.55           0.84 0.22
+fedu       4391   13.01   2.28   1   12     12   15   17     0.08           0.27 0.18
+nprenatal  4630   10.79   3.64   0    9     11   13   40    -0.11           2.71 0.34
+monthslb   2397   44.69  33.18   6   22     34   55  272     2.11           5.77 0.74
+order      4638    1.89   1.12   1    1      2    2   12     2.35           9.64 0.59
+       variable   modalite effectif   frequence
+1       mbsmoke          0     3778 0.813873330
+2       mbsmoke          1      864 0.186126670
+3     smoke_cat    0 cig/j     3778 0.813873330
+4     smoke_cat  1-5 cig/j      200 0.043084877
+5     smoke_cat 6-10 cig/j      337 0.072598018
+6     smoke_cat  11+ cig/j      327 0.070443774
+7      mmarried          0     1394 0.300301594
+8      mmarried          1     3248 0.699698406
+9         fbaby          0     2609 0.562042223
+10        fbaby          1     2033 0.437957777
+11 prenatal_cat     Aucune       70 0.015079707
+12 prenatal_cat         T1     3720 0.801378716
+13 prenatal_cat         T2      697 0.150150797
+14 prenatal_cat         T3      155 0.033390780
+15      alcohol          0     4492 0.967686342
+16      alcohol          1      150 0.032313658
+17        mrace          0      740 0.159414046
+18        mrace          1     3902 0.840585954
+19        mhisp          0     4484 0.965962947
+20        mhisp          1      158 0.034037053
+21      foreign          0     4394 0.946574752
+22      foreign          1      248 0.053425248
+23     deadkids          0     3438 0.740629039
+24     deadkids          1     1204 0.259370961
+25     lbweight          0     4362 0.939681172
+26     lbweight          1      280 0.060318828
+27     medu_cat    <12 ans      752 0.161999138
+28     medu_cat     12 ans     2079 0.447867299
+29     medu_cat  13-15 ans      873 0.188065489
+30     medu_cat    16+ ans      896 0.193020250
+31     medu_cat       <NA>       42 0.009047824
+32     mage_cat    <20 ans      559 0.120422232
+33     mage_cat  20-34 ans     3715 0.800301594
+34     mage_cat    35+ ans      368 0.079276174
+Jarque-Bera bweight : 1980.8 (p=0) ; KS : D=0.0495 p=2.56e-10
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+
+==============================================================================
+SECTION 4 — CORRÉLATIONS ENTRE X
+==============================================================================
+          x1        x2       r    p_value    n
+15      mage      fage  0.7633  0.000e+00 4348
+65     order     fbaby -0.7052  0.000e+00 4638
+27      medu      fedu  0.6642  0.000e+00 4383
+59 nprenatal prenatal1  0.4766 2.647e-261 4630
+14      mage      medu  0.4584 7.617e-238 4600
+19      mage  mmarried  0.4459 1.286e-225 4642
+16      mage      fedu  0.3994 6.832e-168 4391
+74  mmarried     mrace  0.3938 4.382e-172 4642
+30      medu  mmarried  0.3684 7.505e-148 4600
+91     mhisp   foreign  0.3622 6.517e-144 4642
+40      fage  mmarried  0.3479 6.712e-124 4348
+37      fage      fedu  0.3433 2.572e-118 4267
+null device 
+          1 
+  mbsmoke      mage      medu      fage      fedu nprenatal  mmarried     fbaby prenatal1   alcohol     mrace     mhisp   foreign 
+    1.124     2.984     2.004     2.450     1.884     1.308     1.596     1.176     1.367     1.038     1.295     1.254     1.230 
+
+==============================================================================
+SECTION 5 — LIEN X / Y
+==============================================================================
+Poids moyen non-fumeuses 3412.9, fumeuses 3137.7, écart -275.3 g
+Welch t=-12.971, p=2.83e-36 ; Mann-Whitney p=1.37e-42 ; d de Cohen=-0.484
+           count   mean median   std
+0 cig/j     3778 3412.9   3430 570.7
+1-5 cig/j    200 3194.4   3232 488.1
+6-10 cig/j   337 3135.3   3166 571.2
+11+ cig/j    327 3105.4   3175 590.0
+ANOVA F=55.90 p=1.72e-35 ; Kruskal-Wallis H=188.03 p=1.62e-40
+             
+                 0    1
+  Non-fumeuse 3593  185
+  Fumeuse      769   95
+Chi2=45.07 p=1.9e-11
+Non-fumeuse     Fumeuse 
+ 0.04896771  0.10995370 
+    variable            mesure     valeur   p_value spearman_rho spearman_p    n
+1       mage       corrélation    0.10535 6.218e-13      0.11508  3.700e-15 4642
+2       medu       corrélation    0.11340 1.219e-14      0.12163  1.257e-16 4600
+3       fage       corrélation    0.07766 2.940e-07      0.08677  1.000e-08 4348
+4       fedu       corrélation    0.11756 5.503e-15      0.12942  7.340e-18 4391
+5  nprenatal       corrélation    0.23270 5.677e-58      0.20710  4.985e-46 4630
+6      order       corrélation    0.02298 1.177e-01      0.05800  7.751e-05 4638
+7   monthslb       corrélation   -0.02283 2.638e-01      0.01580  4.394e-01 2397
+8   mmarried écart moyen (1-0)  227.78491 5.058e-32           NA         NA 4642
+9      fbaby écart moyen (1-0)  -57.08680 7.960e-04           NA         NA 4642
+10 prenatal1 écart moyen (1-0)  146.25262 1.743e-11           NA         NA 4642
+11   alcohol écart moyen (1-0) -174.82236 5.302e-04           NA         NA 4642
+12     mrace écart moyen (1-0)  324.42477 9.453e-33           NA         NA 4642
+13     mhisp écart moyen (1-0)  -31.36125 4.235e-01           NA         NA 4642
+14   foreign écart moyen (1-0)  -43.41464 2.468e-01           NA         NA 4642
+15  deadkids écart moyen (1-0)  -37.44861 6.218e-02           NA         NA 4642
+null device 
+          1 
+null device 
+          1 
+
+==============================================================================
+SECTION 6 — RÉGRESSIONS MCO
+==============================================================================
+Échantillon modèles 1-4 : 4589 ; modèle 5 (avec père) : 4255 
+         modele    n       R2 R2_ajuste       F         p_F   AIC   BIC   RMSE
+1     M1_simple 4589 0.033908  0.033697 160.994  2.7767e-36 71246 71265 568.68
+2 M2_mere_socio 4589 0.055080  0.054049  53.429  4.4796e-54 71152 71197 562.66
+3    M3_complet 4589 0.113424  0.111099  48.786 2.3748e-110 70874 70964 545.43
+4       M4_dose 4589 0.115677  0.112970  42.737 3.8864e-111 70866 70969 544.86
+5       M5_pere 4255 0.111104  0.108169  37.855  8.9731e-98 65727 65828 545.95
+
+Call:
+lm(formula = as.formula(formulas[[k]]), data = if (k == "M5_pere") d_f else d_m)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-2855.59  -304.63    17.67   343.72  1972.82 
+
+Coefficients:
+               Estimate  Std. Error t value   Pr(>|t|)    
+(Intercept) 2861.149713  161.202379  17.749    < 2e-16 ***
+mbsmoke     -229.481795   22.094762 -10.386    < 2e-16 ***
+mage          -0.325141   12.385588  -0.026      0.979    
+I(mage^2)     -0.004944    0.219171  -0.023      0.982    
+medu           6.839388    4.398430   1.555      0.120    
+mmarried      49.588251   23.247472   2.133      0.033 *  
+fbaby        -89.775503   17.849574  -5.030 0.00000051 ***
+prenatal1    -99.505020   24.205829  -4.111 0.00004012 ***
+nprenatal     32.367461    2.570079  12.594    < 2e-16 ***
+alcohol      -21.950286   46.838711  -0.469      0.639    
+mrace        243.206268   25.427248   9.565    < 2e-16 ***
+mhisp        -29.895206   50.143794  -0.596      0.551    
+foreign       -6.373418   40.336643  -0.158      0.874    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 545.4 on 4576 degrees of freedom
+Multiple R-squared:  0.1134,	Adjusted R-squared:  0.1111 
+F-statistic: 48.79 on 12 and 4576 DF,  p-value: < 2.2e-16
+
+
+t test of coefficients:
+
+                Estimate   Std. Error  t value    Pr(>|t|)    
+(Intercept) 2861.1497127  167.8560548  17.0453   < 2.2e-16 ***
+mbsmoke     -229.4817951   22.6016558 -10.1533   < 2.2e-16 ***
+mage          -0.3251406   12.5514500  -0.0259   0.9793345    
+I(mage^2)     -0.0049436    0.2228887  -0.0222   0.9823055    
+medu           6.8393882    4.1506992   1.6478   0.0994690 .  
+mmarried      49.5882515   24.0876475   2.0587   0.0395834 *  
+fbaby        -89.7755031   17.9964087  -4.9885 0.000000631 ***
+prenatal1    -99.5050198   26.0631221  -3.8178   0.0001364 ***
+nprenatal     32.3674608    3.3305296   9.7184   < 2.2e-16 ***
+alcohol      -21.9502860   46.6521174  -0.4705   0.6380131    
+mrace        243.2062682   29.0582661   8.3696   < 2.2e-16 ***
+mhisp        -29.8952056   43.8480645  -0.6818   0.4954058    
+foreign       -6.3734182   40.5957245  -0.1570   0.8752539    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Test égalité des 3 intensités : F=5.826 p=0.0030
+Test F M3 vs M1 : F=37.31 p=1.52e-77
+Test joint âge (mage, mage²) : F=0.047 p=0.9538
+                OR IC95_bas IC95_haut      p
+(Intercept) 1.9881   0.2006   19.7010 0.5570
+mbsmoke     1.9576   1.4481    2.6463 0.0000
+mage        0.9048   0.7588    1.0789 0.2653
+I(mage^2)   1.0020   0.9989    1.0051 0.2106
+medu        0.9620   0.9009    1.0273 0.2475
+mmarried    0.7540   0.5236    1.0858 0.1291
+fbaby       1.0308   0.7654    1.3881 0.8419
+prenatal1   2.5479   1.6760    3.8733 0.0000
+nprenatal   0.8163   0.7741    0.8609 0.0000
+alcohol     1.0203   0.5812    1.7914 0.9441
+mrace       0.5029   0.3612    0.7002 0.0000
+mhisp       0.4131   0.1612    1.0583 0.0655
+foreign     1.5815   0.8800    2.8422 0.1254
+Effet marginal moyen du tabac sur P(PFN) : 0.0353
+null device 
+          1 
+null device 
+          1 
+
+==============================================================================
+SECTION 7 — BIAIS ET DIAGNOSTICS
+==============================================================================
+Breusch-Pagan LM=97.29 p=1.89e-15 ; White LM=344.70 (df=81) p=3.1e-34
+RESET F=16.665 p=0.0000 ; JB résidus=1299.4 p=0
+Cook > 4/n : 253 ; |rés. studentisé| > 3 : 55 ; levier > 2k/n : 523 
+Warning messages:
+1: In rq.fit.br(x, y, tau = tau, ...) : Solution may be nonunique
+2: In rq.fit.br(x, y, tau = tau, ...) : Solution may be nonunique
+3: In rq.fit.br(x, y, tau = tau, ...) : Solution may be nonunique
+Warning messages:
+1: In summary.rq(f, se = "nid") : 1 non-positive fis
+2: In summary.rq(f, se = "nid") : 2 non-positive fis
+ATE ajustement par régression : -229.23 g ; ATE IPW : -235.22 g
+                        specification effet_tabac     se    n
+1           M1 simple (sans contrôle)     -274.06 21.379 4589
+2              M2 socio-démographique     -219.48 22.683 4589
+3                          M3 complet     -229.48 22.602 4589
+4                   M3 sans nprenatal     -237.54 22.956 4589
+5       M5 + caractéristiques du père     -233.99 24.236 4255
+6  M3 sans obs. influentes (Cook>4/n)     -215.65 18.125 4336
+7       M3 régression robuste (Huber)     -224.45 20.425 4589
+8        M3 régression quantile q=0.1     -257.57 38.354 4589
+9       M3 régression quantile q=0.25     -222.22 25.535 4589
+10       M3 régression quantile q=0.5     -215.41 20.292 4589
+11      M3 régression quantile q=0.75     -230.99 24.916 4589
+12       M3 régression quantile q=0.9     -264.96 38.459 4589
+13      ATE ajustement par régression     -229.23     NA 4589
+14                ATE pondération IPW     -235.22     NA 4589
+          corr_avec_tabac coef_dans_M3
+medu              -0.2185       6.8394
+mmarried          -0.2337      49.5883
+prenatal1         -0.1356     -99.5050
+nprenatal         -0.1164      32.3675
+alcohol            0.1563     -21.9503
+mage              -0.1152      -0.3251
+null device 
+          1 
+null device 
+          1 
+
+==============================================================================
+SECTION 8 — ANALYSE PAR GROUPES
+==============================================================================
+          critere            groupe    n part_fumeuses poids_moyen effet_tabac se_HC1   p_value IC95_bas IC95_haut      R2
+1  Statut marital            Mariée 3227       0.12643        3431     -259.29  30.44 2.427e-17   -318.9   -199.64 0.07723
+2  Statut marital        Non mariée 1362       0.32526        3203     -195.86  34.33 1.427e-08   -263.1   -128.57 0.10305
+3         Origine           Blanche 3883       0.17924        3413     -257.72  24.26 5.317e-26   -305.3   -210.17 0.08031
+4         Origine       Non blanche  706       0.21955        3087      -78.64  62.61 2.095e-01   -201.4     44.07 0.07437
+5            Rang    Premier enfant 2016       0.15724        3331     -152.01  33.31 5.319e-06   -217.3    -86.74 0.09495
+6            Rang Enfant de rang 2+ 2573       0.20754        3388     -284.93  30.36 1.347e-20   -344.4   -225.42 0.13065
+7       Éducation  Études <= 12 ans 2826       0.24841        3319     -231.97  25.40 1.242e-19   -281.7   -182.19 0.11794
+8       Éducation   Études > 12 ans 1763       0.08452        3433     -214.51  49.97 1.862e-05   -312.5   -116.57 0.08897
+9             Âge           <20 ans  552       0.25543        3221     -127.53  54.35 1.931e-02   -234.0    -21.01 0.13229
+10            Âge         20-34 ans 3671       0.18224        3376     -240.98  25.21 2.092e-21   -290.4   -191.57 0.10605
+11            Âge           35+ ans  366       0.11202        3448     -392.76 140.89 5.594e-03   -668.9   -116.62 0.12604
+         critere                                 termes_interaction  Wald_F  p_value
+1 Statut marital                                   mbsmoke:mmarried 2.17695 0.140160
+2        Origine                                      mbsmoke:mrace 6.36693 0.011660
+3           Rang                                      mbsmoke:fbaby 7.78969 0.005276
+4      Éducation                     mbsmoke:edu_grpÉtudes > 12 ans 0.01085 0.917060
+5            Âge mbsmoke:mage_cat20-34 ans, mbsmoke:mage_cat35+ ans 4.31623 0.013405
+Test de Chow (mariée vs non mariée) : F=1.385 p=0.1649
+null device 
+          1 
+
+==============================================================================
+SECTION 9 — ACP
+==============================================================================
+n ACP = 4251 
+       valeur_propre pct_variance pct_cumule
+comp 1         2.603       37.182     37.182
+comp 2         1.454       20.773     57.954
+comp 3         1.080       15.433     73.387
+comp 4         0.767       10.962     84.349
+comp 5         0.542        7.743     92.092
+comp 6         0.344        4.911     97.003
+comp 7         0.210        2.997    100.000
+          Dim.1  Dim.2  Dim.3
+bweight   0.248 -0.220  0.776
+mage      0.844  0.353  0.013
+medu      0.740 -0.377 -0.291
+fage      0.779  0.390  0.003
+fedu      0.729 -0.355 -0.277
+nprenatal 0.334 -0.453  0.512
+order     0.175  0.809  0.233
+          Dim.1 Dim.2 Dim.3
+bweight    2.36  3.33 55.71
+mage      27.38  8.57  0.02
+medu      21.06  9.75  7.84
+fage      23.34 10.46  0.00
+fedu      20.41  8.69  7.12
+nprenatal  4.28 14.13 24.27
+order      1.18 45.07  5.05
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+
+==============================================================================
+SECTION 10 — SYNTHÈSE
+==============================================================================
+                        specification effet_tabac    se
+1           M1 simple (sans contrôle)      -274.1 21.38
+2              M2 socio-démographique      -219.5 22.68
+3                          M3 complet      -229.5 22.60
+4                   M3 sans nprenatal      -237.5 22.96
+5       M5 + caractéristiques du père      -234.0 24.24
+6  M3 sans obs. influentes (Cook>4/n)      -215.7 18.12
+7       M3 régression robuste (Huber)      -224.4 20.43
+8        M3 régression quantile q=0.1      -257.6 38.35
+9       M3 régression quantile q=0.25      -222.2 25.53
+10       M3 régression quantile q=0.5      -215.4 20.29
+11      M3 régression quantile q=0.75      -231.0 24.92
+12       M3 régression quantile q=0.9      -265.0 38.46
+13      ATE ajustement par régression      -229.2    NA
+14                ATE pondération IPW      -235.2    NA
+
+==============================================================================
+SECTION 11 — ACM
+==============================================================================
+n ACM = 4600 ; Q = 11 ; K = 29 ; inertie totale = 1.6364 
+      valeur_propre pct_inertie pct_cumule benzecri_pct
+dim 1        0.2247     13.7318    13.7318      86.4317
+dim 2        0.1295      7.9121    21.6440       7.1801
+dim 3        0.1217      7.4346    29.0785       4.5648
+dim 4        0.1058      6.4659    35.5444       1.0714
+dim 5        0.1025      6.2625    41.8069       0.6462
+dim 6        0.0956      5.8418    47.6487       0.1060
+dim 7        0.0909      5.5554    53.2041       0.0000
+dim 8        0.0896      5.4757    58.6798       0.0000
+                 coord_.Dim1 coord_.Dim2 coord_.Dim3 contrib_.Dim1 contrib_.Dim2 contrib_.Dim3 cos2_.Dim1 cos2_.Dim2 cos2_.Dim3
+Mariée_non             1.197      -0.159       0.122        17.213         0.531         0.332      0.605      0.011      0.006
+Âge_<20 ans            1.780       0.235       1.187        15.408         0.466        12.662      0.433      0.008      0.193
+Études_<12 ans         1.511       0.357       0.167        15.093         1.461         0.339      0.446      0.025      0.005
+Blanche_non            1.167      -0.185      -0.475         8.515         0.372         2.607      0.249      0.006      0.041
+Mariée_oui            -0.506       0.067      -0.052         7.278         0.224         0.140      0.605      0.011      0.006
+Prénatal_T2            1.021       0.075       0.201         6.265         0.059         0.448      0.182      0.001      0.007
+Études_16+ ans        -0.804       0.437      -0.095         5.095         2.611         0.133      0.156      0.046      0.002
+Prénatal_Aucune        2.311      -0.897      -2.850         3.148         0.822         8.843      0.079      0.012      0.120
+Prénatal_T1           -0.285      -0.012       0.038         2.637         0.008         0.086      0.334      0.001      0.006
+Prénatal_T3            1.365       0.361      -0.586         2.410         0.293         0.820      0.062      0.004      0.011
+Hisp_oui               1.309       3.857      -0.825         2.334        35.204         1.716      0.060      0.519      0.024
+Tabac_6-10 cig/j       0.852      -0.903      -0.614         2.112         4.123         2.030      0.056      0.063      0.029
+         Dim 1 Dim 2
+Tabac    0.131 0.136
+Mariée   0.605 0.011
+Blanche  0.249 0.006
+Hisp     0.060 0.519
+Étranger 0.012 0.530
+Alcool   0.029 0.042
+1erEnf   0.011 0.000
+Prénatal 0.357 0.017
+PFN      0.049 0.042
+Études   0.523 0.099
+Âge      0.445 0.022
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+
+Terminé. Figures : 21 ; tableaux : 31 

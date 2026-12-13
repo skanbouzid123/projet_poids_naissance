@@ -1,0 +1,35 @@
+variable,modalite,effectif,frequence
+mbsmoke,0,3778,0.813873
+mbsmoke,1,864,0.186127
+smoke_cat,0 cig/j,3778,0.813873
+smoke_cat,1-5 cig/j,200,0.0430849
+smoke_cat,11+ cig/j,327,0.0704438
+smoke_cat,6-10 cig/j,337,0.072598
+mmarried,0,1394,0.300302
+mmarried,1,3248,0.699698
+fbaby,0,2609,0.562042
+fbaby,1,2033,0.437958
+prenatal_cat,Aucune,70,0.0150797
+prenatal_cat,T1,3720,0.801379
+prenatal_cat,T2,697,0.150151
+prenatal_cat,T3,155,0.0333908
+alcohol,0,4492,0.967686
+alcohol,1,150,0.0323137
+mrace,0,740,0.159414
+mrace,1,3902,0.840586
+mhisp,0,4484,0.965963
+mhisp,1,158,0.0340371
+foreign,0,4394,0.946575
+foreign,1,248,0.0534252
+deadkids,0,3438,0.740629
+deadkids,1,1204,0.259371
+lbweight,0,4362,0.939681
+lbweight,1,280,0.0603188
+medu_cat,<12 ans,752,0.161999
+medu_cat,12 ans,2079,0.447867
+medu_cat,13-15 ans,873,0.188065
+medu_cat,16+ ans,896,0.19302
+medu_cat,nan,42,0.00904782
+mage_cat,<20 ans,559,0.120422
+mage_cat,20-34 ans,3715,0.800302
+mage_cat,35+ ans,368,0.0792762

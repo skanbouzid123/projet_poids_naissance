@@ -1,0 +1,6 @@
+"critere","termes_interaction","Wald_F","p_value"
+"Statut marital","mbsmoke:mmarried",2.1769543691986,0.140160264869857
+"Origine","mbsmoke:mrace",6.36693355600529,0.0116602400233812
+"Rang","mbsmoke:fbaby",7.78968671047927,0.00527631479737574
+"Éducation","mbsmoke:edu_grpÉtudes > 12 ans",0.0108460025592163,0.917059526109949
+"Âge","mbsmoke:mage_cat20-34 ans, mbsmoke:mage_cat35+ ans",4.31622835569561,0.0134045817052244

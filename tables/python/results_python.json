@@ -1,0 +1,1210 @@
+{
+ "audit": {
+  "n": 4642,
+  "p": 23,
+  "duplicates": 0,
+  "na_after": {
+   "medu": 42,
+   "fage": 294,
+   "fedu": 251,
+   "nprenatal": 12,
+   "monthslb": 2245,
+   "order": 4,
+   "medu_cat": 42
+  },
+  "checks": {
+   "fage == 0 (âge du père = 0, code manquant)": 294,
+   "fedu == 0 (éducation du père = 0)": 251,
+   "medu == 0 (éducation de la mère = 0)": 42,
+   "order == 0 alors que fbaby == 0": 4,
+   "order == 4 (modalité absente du codage)": 0,
+   "prenatal >= 1 mais nprenatal == 0": 12,
+   "fbaby == 0 mais monthslb == 0": 212,
+   "fbaby == 1 mais deadkids == 1": 409,
+   "msmoke incohérent avec mbsmoke": 0,
+   "prenatal1 incohérent avec prenatal": 0,
+   "lbweight incohérent avec bweight < 2500": 1,
+   "bweight < 1000 g (extrême, plausible)": 27,
+   "bweight > 4500 g (macrosomie, plausible)": 84,
+   "mage < 16 ans": 48,
+   "nprenatal > 25 visites": 5
+  }
+ },
+ "s1": {
+  "share_smokers": 0.18612666953899182,
+  "mean_bw": 3361.679879362344
+ },
+ "s3": {
+  "bw_desc": {
+   "count": 4642.0,
+   "mean": 3361.679879362344,
+   "std": 578.8196230827537,
+   "min": 340.0,
+   "25%": 3033.0,
+   "50%": 3390.0,
+   "75%": 3725.0,
+   "max": 5500.0,
+   "skewness": -0.7852057652901697,
+   "kurtosis_exces": 2.792978120715629,
+   "cv": 0.1721816603169682
+  },
+  "jb": [
+   1980.8430934525395,
+   0.0
+  ],
+  "desc": {
+   "bweight": {
+    "count": 4642.0,
+    "mean": 3361.6799,
+    "std": 578.8196,
+    "min": 340.0,
+    "25%": 3033.0,
+    "50%": 3390.0,
+    "75%": 3725.0,
+    "max": 5500.0,
+    "skewness": -0.7852,
+    "kurtosis_exces": 2.793,
+    "cv": 0.1722
+   },
+   "mage": {
+    "count": 4642.0,
+    "mean": 26.5045,
+    "std": 5.619,
+    "min": 13.0,
+    "25%": 22.0,
+    "50%": 26.0,
+    "75%": 30.0,
+    "max": 45.0,
+    "skewness": 0.1515,
+    "kurtosis_exces": -0.4,
+    "cv": 0.212
+   },
+   "medu": {
+    "count": 4600.0,
+    "mean": 12.8054,
+    "std": 2.2199,
+    "min": 1.0,
+    "25%": 12.0,
+    "50%": 12.0,
+    "75%": 14.0,
+    "max": 17.0,
+    "skewness": 0.0236,
+    "kurtosis_exces": 0.5625,
+    "cv": 0.1734
+   },
+   "fage": {
+    "count": 4348.0,
+    "mean": 29.1109,
+    "std": 6.3038,
+    "min": 14.0,
+    "25%": 25.0,
+    "50%": 29.0,
+    "75%": 33.0,
+    "max": 60.0,
+    "skewness": 0.5488,
+    "kurtosis_exces": 0.8426,
+    "cv": 0.2165
+   },
+   "fedu": {
+    "count": 4391.0,
+    "mean": 13.0107,
+    "std": 2.2788,
+    "min": 1.0,
+    "25%": 12.0,
+    "50%": 12.0,
+    "75%": 15.0,
+    "max": 17.0,
+    "skewness": 0.0768,
+    "kurtosis_exces": 0.2671,
+    "cv": 0.1751
+   },
+   "nprenatal": {
+    "count": 4630.0,
+    "mean": 10.786,
+    "std": 3.6448,
+    "min": 0.0,
+    "25%": 9.0,
+    "50%": 11.0,
+    "75%": 13.0,
+    "max": 40.0,
+    "skewness": -0.1093,
+    "kurtosis_exces": 2.7106,
+    "cv": 0.3379
+   },
+   "monthslb": {
+    "count": 2397.0,
+    "mean": 44.6867,
+    "std": 33.1792,
+    "min": 6.0,
+    "25%": 22.0,
+    "50%": 34.0,
+    "75%": 55.0,
+    "max": 272.0,
+    "skewness": 2.1055,
+    "kurtosis_exces": 5.7722,
+    "cv": 0.7425
+   },
+   "order": {
+    "count": 4638.0,
+    "mean": 1.8937,
+    "std": 1.1196,
+    "min": 1.0,
+    "25%": 1.0,
+    "50%": 2.0,
+    "75%": 2.0,
+    "max": 12.0,
+    "skewness": 2.3508,
+    "kurtosis_exces": 9.6377,
+    "cv": 0.5912
+   }
+  }
+ },
+ "s4": {
+  "top_pairs": [
+   {
+    "x1": "mage",
+    "x2": "fage",
+    "r": 0.7633,
+    "p_value": 0.0,
+    "n": 4348
+   },
+   {
+    "x1": "order",
+    "x2": "fbaby",
+    "r": -0.7052,
+    "p_value": 0.0,
+    "n": 4638
+   },
+   {
+    "x1": "medu",
+    "x2": "fedu",
+    "r": 0.6642,
+    "p_value": 0.0,
+    "n": 4383
+   },
+   {
+    "x1": "nprenatal",
+    "x2": "prenatal1",
+    "r": 0.4766,
+    "p_value": 0.0,
+    "n": 4630
+   },
+   {
+    "x1": "mage",
+    "x2": "medu",
+    "r": 0.4584,
+    "p_value": 0.0,
+    "n": 4600
+   },
+   {
+    "x1": "mage",
+    "x2": "mmarried",
+    "r": 0.4459,
+    "p_value": 0.0,
+    "n": 4642
+   },
+   {
+    "x1": "mage",
+    "x2": "fedu",
+    "r": 0.3994,
+    "p_value": 0.0,
+    "n": 4391
+   },
+   {
+    "x1": "mmarried",
+    "x2": "mrace",
+    "r": 0.3938,
+    "p_value": 0.0,
+    "n": 4642
+   }
+  ],
+  "vif": {
+   "mbsmoke": 1.124,
+   "mage": 2.984,
+   "medu": 2.004,
+   "fage": 2.45,
+   "fedu": 1.884,
+   "nprenatal": 1.308,
+   "mmarried": 1.596,
+   "fbaby": 1.176,
+   "prenatal1": 1.367,
+   "alcohol": 1.038,
+   "mrace": 1.295,
+   "mhisp": 1.254,
+   "foreign": 1.23
+  }
+ },
+ "s5": {
+  "mean0": 3412.91159343568,
+  "mean1": 3137.659722222222,
+  "diff": -275.2518712134579,
+  "welch_t": -12.970787431389578,
+  "welch_p": 2.834363151778495e-36,
+  "cohen_d": -0.4838502177018619,
+  "anova_F": 55.90305944882685,
+  "kw_H": 188.03191623453304,
+  "dose_means": {
+   "0 cig/j": 3412.91,
+   "1-5 cig/j": 3194.4,
+   "6-10 cig/j": 3135.31,
+   "11+ cig/j": 3105.39
+  },
+  "chi2": 45.072413593984265,
+  "chi2_p": 1.8988148331038445e-11,
+  "lbw_rate": {
+   "Fumeuse": 0.11,
+   "Non-fumeuse": 0.049
+  },
+  "bivar": [
+   {
+    "variable": "mage",
+    "mesure": "corrélation",
+    "valeur": 0.10535,
+    "p_value": 0.0,
+    "spearman_rho": 0.11508,
+    "spearman_p": 0.0,
+    "n": 4642
+   },
+   {
+    "variable": "medu",
+    "mesure": "corrélation",
+    "valeur": 0.1134,
+    "p_value": 0.0,
+    "spearman_rho": 0.12163,
+    "spearman_p": 0.0,
+    "n": 4600
+   },
+   {
+    "variable": "fage",
+    "mesure": "corrélation",
+    "valeur": 0.07766,
+    "p_value": 0.0,
+    "spearman_rho": 0.08677,
+    "spearman_p": 0.0,
+    "n": 4348
+   },
+   {
+    "variable": "fedu",
+    "mesure": "corrélation",
+    "valeur": 0.11756,
+    "p_value": 0.0,
+    "spearman_rho": 0.12942,
+    "spearman_p": 0.0,
+    "n": 4391
+   },
+   {
+    "variable": "nprenatal",
+    "mesure": "corrélation",
+    "valeur": 0.2327,
+    "p_value": 0.0,
+    "spearman_rho": 0.2071,
+    "spearman_p": 0.0,
+    "n": 4630
+   },
+   {
+    "variable": "order",
+    "mesure": "corrélation",
+    "valeur": 0.02298,
+    "p_value": 0.11771,
+    "spearman_rho": 0.058,
+    "spearman_p": 8e-05,
+    "n": 4638
+   },
+   {
+    "variable": "monthslb",
+    "mesure": "corrélation",
+    "valeur": -0.02283,
+    "p_value": 0.26379,
+    "spearman_rho": 0.0158,
+    "spearman_p": 0.43943,
+    "n": 2397
+   },
+   {
+    "variable": "mmarried",
+    "mesure": "écart moyen (1-0)",
+    "valeur": 227.78491,
+    "p_value": 0.0,
+    "spearman_rho": NaN,
+    "spearman_p": NaN,
+    "n": 4642
+   },
+   {
+    "variable": "fbaby",
+    "mesure": "écart moyen (1-0)",
+    "valeur": -57.0868,
+    "p_value": 0.0008,
+    "spearman_rho": NaN,
+    "spearman_p": NaN,
+    "n": 4642
+   },
+   {
+    "variable": "prenatal1",
+    "mesure": "écart moyen (1-0)",
+    "valeur": 146.25262,
+    "p_value": 0.0,
+    "spearman_rho": NaN,
+    "spearman_p": NaN,
+    "n": 4642
+   },
+   {
+    "variable": "alcohol",
+    "mesure": "écart moyen (1-0)",
+    "valeur": -174.82236,
+    "p_value": 0.00053,
+    "spearman_rho": NaN,
+    "spearman_p": NaN,
+    "n": 4642
+   },
+   {
+    "variable": "mrace",
+    "mesure": "écart moyen (1-0)",
+    "valeur": 324.42477,
+    "p_value": 0.0,
+    "spearman_rho": NaN,
+    "spearman_p": NaN,
+    "n": 4642
+   },
+   {
+    "variable": "mhisp",
+    "mesure": "écart moyen (1-0)",
+    "valeur": -31.36125,
+    "p_value": 0.4235,
+    "spearman_rho": NaN,
+    "spearman_p": NaN,
+    "n": 4642
+   },
+   {
+    "variable": "foreign",
+    "mesure": "écart moyen (1-0)",
+    "valeur": -43.41464,
+    "p_value": 0.2468,
+    "spearman_rho": NaN,
+    "spearman_p": NaN,
+    "n": 4642
+   },
+   {
+    "variable": "deadkids",
+    "mesure": "écart moyen (1-0)",
+    "valeur": -37.44861,
+    "p_value": 0.06218,
+    "spearman_rho": NaN,
+    "spearman_p": NaN,
+    "n": 4642
+   }
+  ]
+ },
+ "s6": {
+  "fits": [
+   {
+    "modele": "M1_simple",
+    "n": 4589,
+    "R2": 0.03391,
+    "R2_ajuste": 0.0337,
+    "F": 160.99366,
+    "p_F": 0.0,
+    "AIC": 71244.05271,
+    "BIC": 71256.91555,
+    "RMSE": 568.68395
+   },
+   {
+    "modele": "M2_mere_socio",
+    "n": 4589,
+    "R2": 0.05508,
+    "R2_ajuste": 0.05405,
+    "F": 53.42896,
+    "p_F": 0.0,
+    "AIC": 71150.36584,
+    "BIC": 71188.95434,
+    "RMSE": 562.66342
+   },
+   {
+    "modele": "M3_complet",
+    "n": 4589,
+    "R2": 0.11342,
+    "R2_ajuste": 0.1111,
+    "F": 48.78603,
+    "p_F": 0.0,
+    "AIC": 70871.89002,
+    "BIC": 70955.49845,
+    "RMSE": 545.43238
+   },
+   {
+    "modele": "M4_dose",
+    "n": 4589,
+    "R2": 0.11568,
+    "R2_ajuste": 0.11297,
+    "F": 42.73707,
+    "p_F": 0.0,
+    "AIC": 70864.21487,
+    "BIC": 70960.68613,
+    "RMSE": 544.85807
+   },
+   {
+    "modele": "M5_pere",
+    "n": 4255,
+    "R2": 0.1111,
+    "R2_ajuste": 0.10817,
+    "F": 37.85454,
+    "p_F": 0.0,
+    "AIC": 65724.58016,
+    "BIC": 65819.91791,
+    "RMSE": 545.94561
+   }
+  ],
+  "coef_smoke": {
+   "M1_simple": [
+    -274.0627185214358,
+    21.379474525840962,
+    1.2840438127642955e-37
+   ],
+   "M2_mere_socio": [
+    -219.47582132361887,
+    22.68274232611682,
+    3.8173866974374617e-22
+   ],
+   "M3_complet": [
+    -229.4817951049773,
+    22.6016558356047,
+    3.20285733516219e-24
+   ],
+   "M4_dose": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "M5_pere": [
+    -233.9913117009555,
+    24.23615548032346,
+    4.698148714199052e-22
+   ]
+  },
+  "M3": {
+   "Intercept": [
+    2861.149712661941,
+    167.85605484742973,
+    3.790696499450969e-65
+   ],
+   "mbsmoke": [
+    -229.4817951049773,
+    22.6016558356047,
+    3.20285733516219e-24
+   ],
+   "mage": [
+    -0.32514055028539157,
+    12.551450015654492,
+    0.9793334146010747
+   ],
+   "I(mage ** 2)": [
+    -0.004943616552927472,
+    0.22288874972982312,
+    0.9823045714704474
+   ],
+   "medu": [
+    6.839388208262133,
+    4.150699230711879,
+    0.09940034541847902
+   ],
+   "mmarried": [
+    49.588251485939466,
+    24.08764751821425,
+    0.03952691992233087
+   ],
+   "fbaby": [
+    -89.77550306106751,
+    17.996408691938576,
+    6.08425920711424e-07
+   ],
+   "prenatal1": [
+    -99.50501983460666,
+    26.063122062064963,
+    0.0001346212098748826
+   ],
+   "nprenatal": [
+    32.36746078896227,
+    3.3305295696978625,
+    2.5167406289687414e-22
+   ],
+   "alcohol": [
+    -21.95028603783842,
+    46.652117426924555,
+    0.6379907179444204
+   ],
+   "mrace": [
+    243.20626821965706,
+    29.058266104962335,
+    5.781069949937638e-17
+   ],
+   "mhisp": [
+    -29.895205580320987,
+    43.84806451590631,
+    0.49537126273566856
+   ],
+   "foreign": [
+    -6.37341817706753,
+    40.5957244695448,
+    0.8752469945660836
+   ]
+  },
+  "M4_dose": {
+   "C(msmoke)[T.1]": -131.24718260302478,
+   "C(msmoke)[T.2]": -222.84668863371274,
+   "C(msmoke)[T.3]": -299.86654615976823
+  },
+  "F_equal_dose": [
+   5.825903012455959,
+   0.0029720743409273162
+  ],
+  "F_age": [
+   0.04726031661622726,
+   0.9538395306722505
+  ],
+  "F_nested_M3_M1": [
+   37.31089769025989,
+   1.5178356055756155e-77
+  ],
+  "logit_OR_smoke": 1.9575639935009483,
+  "logit_OR_ci": [
+   1.4487120164057683,
+   2.6451473759144024
+  ],
+  "AME_smoke": 0.035308909069163216
+ },
+ "s7": {
+  "BP": [
+   97.28881553594755,
+   1.888013558680105e-15
+  ],
+  "White": [
+   344.6956124084982,
+   3.09861161153051e-34
+  ],
+  "RESET": [
+   16.6647042231281,
+   6.149671141109376e-08
+  ],
+  "JB_resid": [
+   1299.3944199662924,
+   6.919692513442713e-283
+  ],
+  "n_cook": 253,
+  "n_stud3": 55,
+  "n_lev": 523,
+  "robust": [
+   {
+    "specification": "M1 simple (sans contrôle)",
+    "effet_tabac": -274.063,
+    "se": 21.379,
+    "n": 4589
+   },
+   {
+    "specification": "M2 socio-démographique",
+    "effet_tabac": -219.476,
+    "se": 22.683,
+    "n": 4589
+   },
+   {
+    "specification": "M3 complet",
+    "effet_tabac": -229.482,
+    "se": 22.602,
+    "n": 4589
+   },
+   {
+    "specification": "M3 sans nprenatal",
+    "effet_tabac": -237.541,
+    "se": 22.956,
+    "n": 4589
+   },
+   {
+    "specification": "M5 + caractéristiques du père",
+    "effet_tabac": -233.991,
+    "se": 24.236,
+    "n": 4255
+   },
+   {
+    "specification": "M3 sans obs. influentes (Cook>4/n)",
+    "effet_tabac": -215.655,
+    "se": 18.125,
+    "n": 4336
+   },
+   {
+    "specification": "M3 régression robuste (Huber)",
+    "effet_tabac": -224.444,
+    "se": 20.426,
+    "n": 4589
+   },
+   {
+    "specification": "M3 régression quantile q=0.1",
+    "effet_tabac": -257.913,
+    "se": 37.335,
+    "n": 4589
+   },
+   {
+    "specification": "M3 régression quantile q=0.25",
+    "effet_tabac": -222.217,
+    "se": 27.349,
+    "n": 4589
+   },
+   {
+    "specification": "M3 régression quantile q=0.5",
+    "effet_tabac": -215.414,
+    "se": 23.688,
+    "n": 4589
+   },
+   {
+    "specification": "M3 régression quantile q=0.75",
+    "effet_tabac": -230.989,
+    "se": 26.266,
+    "n": 4589
+   },
+   {
+    "specification": "M3 régression quantile q=0.9",
+    "effet_tabac": -264.961,
+    "se": 34.867,
+    "n": 4589
+   },
+   {
+    "specification": "ATE ajustement par régression",
+    "effet_tabac": -229.231,
+    "se": NaN,
+    "n": 4589
+   },
+   {
+    "specification": "ATE pondération IPW",
+    "effet_tabac": -235.217,
+    "se": NaN,
+    "n": 4589
+   }
+  ],
+  "RA_ATE": -229.23140889844535,
+  "IPW_ATE": -235.21684680522685
+ },
+ "s8": {
+  "groups": [
+   {
+    "critere": "Statut marital",
+    "groupe": "Mariée",
+    "n": 3227,
+    "part_fumeuses": 0.1264,
+    "poids_moyen": 3430.7093,
+    "effet_tabac": -259.2926,
+    "se_HC1": 30.4354,
+    "p_value": 0.0,
+    "IC95_bas": -318.945,
+    "IC95_haut": -199.6402,
+    "R2": 0.0772
+   },
+   {
+    "critere": "Statut marital",
+    "groupe": "Non mariée",
+    "n": 1362,
+    "part_fumeuses": 0.3253,
+    "poids_moyen": 3202.7731,
+    "effet_tabac": -195.8609,
+    "se_HC1": 34.3311,
+    "p_value": 0.0,
+    "IC95_bas": -263.1486,
+    "IC95_haut": -128.5732,
+    "R2": 0.1031
+   },
+   {
+    "critere": "Origine",
+    "groupe": "Blanche",
+    "n": 3883,
+    "part_fumeuses": 0.1792,
+    "poids_moyen": 3413.3106,
+    "effet_tabac": -257.7176,
+    "se_HC1": 24.2613,
+    "p_value": 0.0,
+    "IC95_bas": -305.2688,
+    "IC95_haut": -210.1664,
+    "R2": 0.0803
+   },
+   {
+    "critere": "Origine",
+    "groupe": "Non blanche",
+    "n": 706,
+    "part_fumeuses": 0.2195,
+    "poids_moyen": 3086.6728,
+    "effet_tabac": -78.6447,
+    "se_HC1": 62.6121,
+    "p_value": 0.2091,
+    "IC95_bas": -201.3622,
+    "IC95_haut": 44.0728,
+    "R2": 0.0744
+   },
+   {
+    "critere": "Rang",
+    "groupe": "Premier enfant",
+    "n": 2016,
+    "part_fumeuses": 0.1572,
+    "poids_moyen": 3331.4271,
+    "effet_tabac": -152.0141,
+    "se_HC1": 33.3062,
+    "p_value": 0.0,
+    "IC95_bas": -217.293,
+    "IC95_haut": -86.7351,
+    "R2": 0.095
+   },
+   {
+    "critere": "Rang",
+    "groupe": "Enfant de rang 2+",
+    "n": 2573,
+    "part_fumeuses": 0.2075,
+    "poids_moyen": 3387.8426,
+    "effet_tabac": -284.931,
+    "se_HC1": 30.3617,
+    "p_value": 0.0,
+    "IC95_bas": -344.4389,
+    "IC95_haut": -225.4231,
+    "R2": 0.1306
+   },
+   {
+    "critere": "Éducation",
+    "groupe": "Études <= 12 ans",
+    "n": 2826,
+    "part_fumeuses": 0.2484,
+    "poids_moyen": 3319.3556,
+    "effet_tabac": -231.9671,
+    "se_HC1": 25.3993,
+    "p_value": 0.0,
+    "IC95_bas": -281.7489,
+    "IC95_haut": -182.1854,
+    "R2": 0.1179
+   },
+   {
+    "critere": "Éducation",
+    "groupe": "Études > 12 ans",
+    "n": 1763,
+    "part_fumeuses": 0.0845,
+    "poids_moyen": 3433.1123,
+    "effet_tabac": -214.5088,
+    "se_HC1": 49.971,
+    "p_value": 0.0,
+    "IC95_bas": -312.4501,
+    "IC95_haut": -116.5674,
+    "R2": 0.089
+   },
+   {
+    "critere": "Âge",
+    "groupe": "<20 ans",
+    "n": 552,
+    "part_fumeuses": 0.2554,
+    "poids_moyen": 3221.3678,
+    "effet_tabac": -127.5281,
+    "se_HC1": 54.3463,
+    "p_value": 0.0189,
+    "IC95_bas": -234.0449,
+    "IC95_haut": -21.0112,
+    "R2": 0.1323
+   },
+   {
+    "critere": "Âge",
+    "groupe": "20-34 ans",
+    "n": 3671,
+    "part_fumeuses": 0.1822,
+    "poids_moyen": 3375.9147,
+    "effet_tabac": -240.9801,
+    "se_HC1": 25.2074,
+    "p_value": 0.0,
+    "IC95_bas": -290.3856,
+    "IC95_haut": -191.5746,
+    "R2": 0.1061
+   },
+   {
+    "critere": "Âge",
+    "groupe": "35+ ans",
+    "n": 366,
+    "part_fumeuses": 0.112,
+    "poids_moyen": 3447.8087,
+    "effet_tabac": -392.7586,
+    "se_HC1": 140.8878,
+    "p_value": 0.0053,
+    "IC95_bas": -668.8936,
+    "IC95_haut": -116.6235,
+    "R2": 0.126
+   }
+  ],
+  "interactions": [
+   {
+    "critere": "Statut marital",
+    "termes_interaction": "mbsmoke:mmarried",
+    "Wald_F": 2.17695,
+    "p_value": 0.14016
+   },
+   {
+    "critere": "Origine",
+    "termes_interaction": "mbsmoke:mrace",
+    "Wald_F": 6.36693,
+    "p_value": 0.01166
+   },
+   {
+    "critere": "Rang",
+    "termes_interaction": "mbsmoke:fbaby",
+    "Wald_F": 7.78969,
+    "p_value": 0.00528
+   },
+   {
+    "critere": "Éducation",
+    "termes_interaction": "mbsmoke:C(edu_grp)[T.Études > 12 ans]",
+    "Wald_F": 0.01085,
+    "p_value": 0.91706
+   },
+   {
+    "critere": "Âge",
+    "termes_interaction": "mbsmoke:C(mage_cat)[T.20-34 ans], mbsmoke:C(mage_cat)[T.35+ ans]",
+    "Wald_F": 4.31623,
+    "p_value": 0.0134
+   }
+  ],
+  "chow": [
+   1.3851774441323852,
+   0.16486176410603082
+  ]
+ },
+ "s9": {
+  "n": 4251,
+  "eig": [
+   2.6027,
+   1.4541,
+   1.0803,
+   0.7673,
+   0.542,
+   0.3437,
+   0.2098
+  ],
+  "pct": [
+   37.182,
+   20.773,
+   15.433,
+   10.962,
+   7.743,
+   4.911,
+   2.997
+  ],
+  "kaiser": 3,
+  "loadings": {
+   "bweight": {
+    "CP1": 0.248,
+    "CP2": -0.2202,
+    "CP3": 0.7758
+   },
+   "mage": {
+    "CP1": 0.8441,
+    "CP2": 0.353,
+    "CP3": 0.0132
+   },
+   "medu": {
+    "CP1": 0.7404,
+    "CP2": -0.3766,
+    "CP3": -0.291
+   },
+   "fage": {
+    "CP1": 0.7793,
+    "CP2": 0.39,
+    "CP3": 0.0029
+   },
+   "fedu": {
+    "CP1": 0.7288,
+    "CP2": -0.3554,
+    "CP3": -0.2773
+   },
+   "nprenatal": {
+    "CP1": 0.3336,
+    "CP2": -0.4533,
+    "CP3": 0.5121
+   },
+   "order": {
+    "CP1": 0.1752,
+    "CP2": 0.8095,
+    "CP3": 0.2335
+   }
+  },
+  "contrib": {
+   "bweight": {
+    "CP1": 2.363,
+    "CP2": 3.335,
+    "CP3": 55.707
+   },
+   "mage": {
+    "CP1": 27.377,
+    "CP2": 8.568,
+    "CP3": 0.016
+   },
+   "medu": {
+    "CP1": 21.063,
+    "CP2": 9.752,
+    "CP3": 7.84
+   },
+   "fage": {
+    "CP1": 23.336,
+    "CP2": 10.459,
+    "CP3": 0.001
+   },
+   "fedu": {
+    "CP1": 20.406,
+    "CP2": 8.689,
+    "CP3": 7.117
+   },
+   "nprenatal": {
+    "CP1": 4.277,
+    "CP2": 14.131,
+    "CP3": 24.274
+   },
+   "order": {
+    "CP1": 1.179,
+    "CP2": 45.065,
+    "CP3": 5.046
+   }
+  },
+  "mean_scores_smoke": {
+   "0": [
+    0.14378134058767283,
+    -0.08017589977380798
+   ],
+   "1": [
+    -0.699273112982254,
+    0.38993134152061587
+   ]
+  }
+ },
+ "s11": {
+  "n": 4600,
+  "Q": 11,
+  "K": 29,
+  "eig": [
+   0.2247,
+   0.12947,
+   0.12166,
+   0.10581,
+   0.10248,
+   0.09559
+  ],
+  "pct": [
+   13.732,
+   7.912,
+   7.435,
+   6.466,
+   6.263,
+   5.842
+  ],
+  "benzecri": [
+   86.432,
+   7.18,
+   4.565,
+   1.071
+  ],
+  "top_contrib_dim1": {
+   "Mariée_non": 17.213,
+   "Âge_<20 ans": 15.408,
+   "Études_<12 ans": 15.093,
+   "Blanche_non": 8.515,
+   "Mariée_oui": 7.278,
+   "Prénatal_T2": 6.265,
+   "Études_16+ ans": 5.095,
+   "Prénatal_Aucune": 3.148
+  },
+  "top_contrib_dim2": {
+   "Étranger_oui": 35.273,
+   "Hisp_oui": 35.204,
+   "Tabac_6-10 cig/j": 4.123,
+   "Tabac_11+ cig/j": 3.319,
+   "Études_12 ans": 2.892,
+   "Alcool_oui": 2.857,
+   "PFN_oui": 2.802,
+   "Études_16+ ans": 2.611
+  },
+  "coord": {
+   "Tabac_0 cig/j": {
+    "Dim1": -0.1718,
+    "Dim2": 0.171,
+    "Dim3": 0.1113
+   },
+   "Tabac_1-5 cig/j": {
+    "Dim1": 0.7757,
+    "Dim2": -0.3854,
+    "Dim3": 0.4617
+   },
+   "Tabac_11+ cig/j": {
+    "Dim1": 0.6435,
+    "Dim2": -0.818,
+    "Dim3": -0.9369
+   },
+   "Tabac_6-10 cig/j": {
+    "Dim1": 0.8517,
+    "Dim2": -0.9034,
+    "Dim3": -0.6144
+   },
+   "Mariée_non": {
+    "Dim1": 1.1965,
+    "Dim2": -0.1595,
+    "Dim3": 0.1223
+   },
+   "Mariée_oui": {
+    "Dim1": -0.5059,
+    "Dim2": 0.0674,
+    "Dim3": -0.0517
+   },
+   "Blanche_non": {
+    "Dim1": 1.1669,
+    "Dim2": -0.1852,
+    "Dim3": -0.4751
+   },
+   "Blanche_oui": {
+    "Dim1": -0.2133,
+    "Dim2": 0.0339,
+    "Dim3": 0.0869
+   },
+   "Hisp_non": {
+    "Dim1": -0.0456,
+    "Dim2": -0.1345,
+    "Dim3": 0.0288
+   },
+   "Hisp_oui": {
+    "Dim1": 1.3085,
+    "Dim2": 3.8574,
+    "Dim3": -0.8254
+   },
+   "Étranger_non": {
+    "Dim1": -0.0258,
+    "Dim2": -0.1696,
+    "Dim3": 0.0667
+   },
+   "Étranger_oui": {
+    "Dim1": 0.4741,
+    "Dim2": 3.1225,
+    "Dim3": -1.2281
+   },
+   "Alcool_non": {
+    "Dim1": -0.0306,
+    "Dim2": 0.0371,
+    "Dim3": 0.077
+   },
+   "Alcool_oui": {
+    "Dim1": 0.934,
+    "Dim2": -1.1322,
+    "Dim3": -2.3481
+   },
+   "1erEnf_non": {
+    "Dim1": -0.0923,
+    "Dim2": -0.0013,
+    "Dim3": -0.585
+   },
+   "1erEnf_oui": {
+    "Dim1": 0.1176,
+    "Dim2": 0.0017,
+    "Dim3": 0.7458
+   },
+   "Prénatal_Aucune": {
+    "Dim1": 2.3112,
+    "Dim2": -0.8965,
+    "Dim3": -2.8504
+   },
+   "Prénatal_T1": {
+    "Dim1": -0.2846,
+    "Dim2": -0.012,
+    "Dim3": 0.0377
+   },
+   "Prénatal_T2": {
+    "Dim1": 1.0205,
+    "Dim2": 0.0752,
+    "Dim3": 0.2009
+   },
+   "Prénatal_T3": {
+    "Dim1": 1.3654,
+    "Dim2": 0.3613,
+    "Dim3": -0.5861
+   },
+   "PFN_non": {
+    "Dim1": -0.0563,
+    "Dim2": 0.0522,
+    "Dim3": 0.0783
+   },
+   "PFN_oui": {
+    "Dim1": 0.8779,
+    "Dim2": -0.814,
+    "Dim3": -1.2217
+   },
+   "Études_12 ans": {
+    "Dim1": -0.0555,
+    "Dim2": -0.3019,
+    "Dim3": -0.0411
+   },
+   "Études_13-15 ans": {
+    "Dim1": -0.3439,
+    "Dim2": -0.0369,
+    "Dim3": 0.0524
+   },
+   "Études_16+ ans": {
+    "Dim1": -0.804,
+    "Dim2": 0.4369,
+    "Dim3": -0.0954
+   },
+   "Études_<12 ans": {
+    "Dim1": 1.5106,
+    "Dim2": 0.3567,
+    "Dim3": 0.1666
+   },
+   "Âge_20-34 ans": {
+    "Dim1": -0.206,
+    "Dim2": -0.0722,
+    "Dim3": -0.1068
+   },
+   "Âge_35+ ans": {
+    "Dim1": -0.6178,
+    "Dim2": 0.3706,
+    "Dim3": -0.7202
+   },
+   "Âge_<20 ans": {
+    "Dim1": 1.7799,
+    "Dim2": 0.235,
+    "Dim3": 1.1872
+   }
+  },
+  "eta2": {
+   "Tabac": {
+    "Dim1": 0.1313,
+    "Dim2": 0.1362
+   },
+   "Mariée": {
+    "Dim1": 0.6054,
+    "Dim2": 0.0108
+   },
+   "Blanche": {
+    "Dim1": 0.2489,
+    "Dim2": 0.0063
+   },
+   "Hisp": {
+    "Dim1": 0.0597,
+    "Dim2": 0.5189
+   },
+   "Étranger": {
+    "Dim1": 0.0122,
+    "Dim2": 0.5296
+   },
+   "Alcool": {
+    "Dim1": 0.0286,
+    "Dim2": 0.042
+   },
+   "1erEnf": {
+    "Dim1": 0.0109,
+    "Dim2": 0.0
+   },
+   "Prénatal": {
+    "Dim1": 0.3574,
+    "Dim2": 0.0168
+   },
+   "PFN": {
+    "Dim1": 0.0494,
+    "Dim2": 0.0425
+   },
+   "Études": {
+    "Dim1": 0.5228,
+    "Dim2": 0.0994
+   },
+   "Âge": {
+    "Dim1": 0.4452,
+    "Dim2": 0.0217
+   }
+  }
+ }
+}

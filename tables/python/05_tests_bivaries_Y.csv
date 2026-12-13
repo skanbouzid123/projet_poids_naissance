@@ -1,0 +1,16 @@
+variable,mesure,valeur,p_value,spearman_rho,spearman_p,n
+mage,corrélation,0.105347,6.21789e-13,0.11508,3.69993e-15,4642
+medu,corrélation,0.113402,1.21856e-14,0.121626,1.25738e-16,4600
+fage,corrélation,0.0776624,2.93951e-07,0.0867691,1.00037e-08,4348
+fedu,corrélation,0.117558,5.50293e-15,0.129416,7.33981e-18,4391
+nprenatal,corrélation,0.2327,5.6771e-58,0.207097,4.98526e-46,4630
+order,corrélation,0.022975,0.117712,0.0579963,7.7508e-05,4638
+monthslb,corrélation,-0.0228335,0.263793,0.0157992,0.439427,2397
+mmarried,écart moyen (1-0),227.785,5.05818e-32,,,4642
+fbaby,écart moyen (1-0),-57.0868,0.00079599,,,4642
+prenatal1,écart moyen (1-0),146.253,1.74276e-11,,,4642
+alcohol,écart moyen (1-0),-174.822,0.000530207,,,4642
+mrace,écart moyen (1-0),324.425,9.45254e-33,,,4642
+mhisp,écart moyen (1-0),-31.3612,0.423499,,,4642
+foreign,écart moyen (1-0),-43.4146,0.246795,,,4642
+deadkids,écart moyen (1-0),-37.4486,0.062177,,,4642

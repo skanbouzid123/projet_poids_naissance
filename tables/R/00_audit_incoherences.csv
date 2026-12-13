@@ -1,0 +1,16 @@
+"","n"
+"fage == 0 (âge du père = 0, code manquant)",294
+"fedu == 0 (éducation du père = 0)",251
+"medu == 0 (éducation de la mère = 0)",42
+"order == 0 alors que fbaby == 0",4
+"order == 4 (modalité absente du codage)",0
+"prenatal >= 1 mais nprenatal == 0",12
+"fbaby == 0 mais monthslb == 0",212
+"fbaby == 1 mais deadkids == 1",409
+"msmoke incohérent avec mbsmoke",0
+"prenatal1 incohérent avec prenatal",0
+"lbweight incohérent avec bweight < 2500",1
+"bweight < 1000 g (extrême, plausible)",27
+"bweight > 4500 g (macrosomie, plausible)",84
+"mage < 16 ans",48
+"nprenatal > 25 visites",5

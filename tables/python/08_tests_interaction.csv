@@ -1,0 +1,6 @@
+critere,termes_interaction,Wald_F,p_value
+Statut marital,mbsmoke:mmarried,2.17695,0.14016
+Origine,mbsmoke:mrace,6.36693,0.0116602
+Rang,mbsmoke:fbaby,7.78969,0.00527631
+Éducation,mbsmoke:C(edu_grp)[T.Études > 12 ans],0.010846,0.91706
+Âge,"mbsmoke:C(mage_cat)[T.20-34 ans], mbsmoke:C(mage_cat)[T.35+ ans]",4.31623,0.0134046
