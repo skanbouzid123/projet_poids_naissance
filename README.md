@@ -30,6 +30,7 @@ projet_poids_naissance/
 ├── analysis_python.py
 ├── analysis_R.R
 ├── build_report.py
+├── assets/       (Paged.js, polices Latin Modern, logos de la page de garde)
 ├── README.md
 ├── dataset_original.csv
 ├── dataset_cleaned.csv
@@ -76,6 +77,8 @@ Sous RStudio : ouvrir le projet, définir le répertoire de travail sur ce dossi
 ```bash
 pip install playwright && playwright install chromium   # ou CHROME_PATH=/chemin/vers/chrome
 python build_report.py             # lit tables/python et tables/R, écrit project_report.pdf
+                                   # mise en page type rapport LaTeX (Paged.js + Latin Modern, dans assets/) ;
+                                   # page de garde modifiable en tête de build_report.py (AUTEUR, ENCADRANT...)
 ```
 
 ## Correspondance avec le plan du sujet
@@ -100,4 +103,4 @@ Zéros non plausibles recodés en manquants (`fage`, `fedu`, `medu`, `order`), 1
 visites / trimestre corrigées, `monthslb` non défini pour les premiers-nés (exclu des modèles),
 `deadkids` incohérent avec `fbaby` (non utilisé en régression), valeurs extrêmes plausibles conservées
 et testées (distance de Cook, Huber, régressions quantiles). Détails : ligne `RÉPONSE (audit)` des scripts
-et §5 du rapport.
+et §1.4 du rapport.

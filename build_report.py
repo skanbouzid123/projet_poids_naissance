@@ -5,20 +5,35 @@ par analysis_python.py (tables/python/*.csv, results_python.json, figures/python
 et, s'ils existent, par analysis_R.R (tables/R/results_R.json) pour le tableau
 de cohérence R / Python.
 
+Mise en page de type rapport LaTeX (page de garde, table des matières, listes des
+figures et des tableaux, chapitres, en-têtes courants), obtenue avec Paged.js
+(assets/paged.polyfill.min.js) et les polices Latin Modern (assets/fonts).
+
 Dépendances : pandas, playwright (pip install playwright ; puis
 `playwright install chromium`, ou variable CHROME_PATH vers un Chrome/Chromium).
 Usage : python build_report.py
 """
 import base64
 import datetime as dt
+import html as htmlmod
 import json
 import os
+import re
 
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TP = os.path.join(ROOT, "tables", "python")
 FP = os.path.join(ROOT, "figures", "python")
+AS = os.path.join(ROOT, "assets")
+
+# Page de garde (modifier ici si besoin)
+ETABLISSEMENT = ["République Tunisienne",
+                 "Ministère de l'Enseignement Supérieur<br>et de la Recherche Scientifique",
+                 "Université de Tunis El Manar", "École Nationale d'Ingénieurs de Tunis"]
+AUTEUR = "Skander"
+ENCADRANT = ""  # ex. "Pr. Nom Prénom" ; laissé vide = ligne masquée
+ANNEE = "2026/2027"
 R = json.load(open(os.path.join(TP, "results_python.json"), encoding="utf-8"))
 RJ = os.path.join(ROOT, "tables", "R", "results_R.json")
 RR = json.load(open(RJ, encoding="utf-8")) if os.path.exists(RJ) else None
@@ -52,8 +67,9 @@ def fig(name, title, reading, width=100):
     FIGN[0] += 1
     b64 = base64.b64encode(open(os.path.join(FP, name), "rb").read()).decode()
     return (f'<figure><img src="data:image/png;base64,{b64}" style="width:{width}%">'
-            f'<figcaption><b>Figure {FIGN[0]} — {title}.</b> <i>Lecture :</i> {reading} '
-            f'<span class="src">Source : cattaneo2 (Cattaneo, 2010), calculs de l\'auteur.</span></figcaption></figure>')
+            f'<figcaption><span class="fcap">Figure @@NUM@@ – <span class="ftitle">{title}</span></span>'
+            f'<span class="fread"><i>Lecture :</i> {reading} '
+            f'<span class="src">Source : cattaneo2 (Cattaneo, 2010), calculs de l\'auteur.</span></span></figcaption></figure>')
 
 
 def table(df, title, note="", cols=None, align=None):
@@ -64,7 +80,7 @@ def table(df, title, note="", cols=None, align=None):
     for _, r in df.iterrows():
         rows += "<tr>" + "".join(f"<td>{r[c]}</td>" for c in df.columns) + "</tr>"
     n = f'<p class="tnote">{note}</p>' if note else ""
-    return (f'<div class="tbl"><p class="tcap"><b>Tableau {TABN[0]} — {title}</b></p>'
+    return (f'<div class="tbl"><p class="tcap">Tableau @@NUM@@ – <span class="ttitle">{title}</span></p>'
             f'<table><thead><tr>{h}</tr></thead><tbody>{rows}</tbody></table>{n}</div>')
 
 
@@ -184,37 +200,38 @@ def build_coh():
 # ---------------------------------------------------------------------------
 today = dt.date(2026, 12, 13)
 H = []
+def b64file(path):
+    return base64.b64encode(open(path, "rb").read()).decode()
+
+
+LOGO_G = b64file(os.path.join(AS, "logos", "logo_gauche.png"))
+LOGO_D = b64file(os.path.join(AS, "logos", "logo_droite.png"))
+etab = "".join(f"<p>{e}</p>" for e in ETABLISSEMENT)
+encad = f'<p class="role">Encadré par :</p><p class="who">{ENCADRANT}</p>' if ENCADRANT else ""
 H.append(f"""
 <section class="cover">
-  <p class="univ">Projet individuel de Statistique et d'Économétrie<br>Année universitaire 2026-2027</p>
-  <div class="ctitle">
-    <h1>Tabagisme maternel et poids de naissance</h1>
-    <p class="sub">Analyse statistique et économétrique de 4 642 naissances en Pennsylvanie<br>
-    (thème 2 : « Poids des nouveau-nés et tabagisme des femmes »)</p>
+  <div class="cv-head">
+    <img src="data:image/png;base64,{LOGO_G}" class="logo">
+    <div class="etab">{etab}</div>
+    <img src="data:image/png;base64,{LOGO_D}" class="logo">
   </div>
-  <table class="ctab">
-    <tr><td>Réalisé par</td><td>Skander</td></tr>
-    <tr><td>Logiciels</td><td>Python 3 (pandas, statsmodels, scikit-learn, prince) et R (FactoMineR, sandwich, lmtest, quantreg)</td></tr>
-    <tr><td>Données</td><td>cattaneo2 — Cattaneo (2010), Journal of Econometrics ; diffusion StataCorp</td></tr>
-    <tr><td>Date de remise</td><td>13 décembre 2026</td></tr>
-  </table>
+  <p class="cv-kind">Projet individuel de Statistique et d'Économétrie</p>
+  <div class="cv-title">
+    <p class="t">Tabagisme maternel et poids de naissance</p>
+  </div>
+  <p class="cv-sub">Analyse statistique et économétrique de 4 642 naissances en Pennsylvanie<br>
+  (thème 2 : « Poids des nouveau-nés et tabagisme des femmes »)</p>
+  <div class="cv-names">
+    <p class="role">Élaboré par :</p><p class="who">{AUTEUR}</p>
+    {encad}
+  </div>
+  <p class="cv-year">Année universitaire : {ANNEE}</p>
 </section>
-""")
-
-H.append("""
-<section class="toc"><h2>Sommaire</h2><ol>
-<li>Introduction et objectif de recherche</li><li>Présentation des données et de leur source</li>
-<li>Questions de recherche et hypothèses</li><li>Méthodologie</li><li>Nettoyage et préparation des données</li>
-<li>Statistiques descriptives</li><li>Analyse des corrélations</li><li>Lien statistique entre X et Y</li>
-<li>Analyse de régression</li><li>Diagnostics statistiques et biais potentiels</li><li>Analyse par sous-groupes</li>
-<li>Analyse en composantes principales (ACP)</li><li>Analyse des correspondances multiples (ACM)</li>
-<li>Discussion et interprétation</li><li>Limites</li><li>Conclusion et recommandations</li>
-<li>Références et source des données</li><li>Annexes : correspondance avec le plan du projet, cohérence R/Python, reproductibilité</li>
-</ol></section>
+@@FRONTMATTER@@
 """)
 
 H.append(f"""
-<h2>1. Introduction et objectif de recherche</h2>
+<h1 class="chap nonum">Introduction</h1>
 <p>Le poids de naissance est l'un des indicateurs de santé néonatale les plus étudiés. Un faible poids
 (moins de 2 500 g) est associé à une mortalité infantile plus élevée, à davantage de complications
 médicales et, à plus long terme, à des résultats scolaires et des revenus plus faibles. Parmi ses
@@ -231,7 +248,8 @@ la correspondance est donnée en annexe A.</p>
 """)
 
 H.append(f"""
-<h2>2. Présentation des données et de leur source</h2>
+<h1 class="chap" data-n="1">Données, hypothèses et méthodologie</h1>
+<h2 class="sec">Présentation des données et de leur source</h2>
 <p><b>Thème retenu.</b> Parmi les neuf thèmes proposés, le thème 2 a été choisi car il réunit toutes les
 conditions d'une analyse complète : une variable endogène continue et bien mesurée (le poids en grammes),
 une variable explicative d'intérêt clairement identifiée (le tabac, observé en intensité), de nombreux
@@ -259,7 +277,7 @@ ont fumé pendant la grossesse et le poids moyen est de {f(bw['mean'],1)} g.</p>
 var_df = tab("02_variables_hypotheses.csv")
 var_df.columns = ["Variable", "Rôle", "Type", "Définition", "Signe attendu"]
 H.append(f"""
-<h2>3. Questions de recherche et hypothèses</h2>
+<h2 class="sec">Questions de recherche et hypothèses</h2>
 <p>La <b>variable endogène Y</b> est le poids de naissance <code>bweight</code> (grammes). Une version binaire
 (<code>lbweight</code>, poids &lt; 2 500 g) est étudiée en complément par un modèle logit. La <b>variable
 explicative principale</b> est le tabagisme de la mère (<code>mbsmoke</code>), complété par son intensité
@@ -276,7 +294,7 @@ l'alcool et écarts selon l'origine (H6).</p>
 """)
 
 H.append(f"""
-<h2>4. Méthodologie</h2>
+<h2 class="sec">Méthodologie</h2>
 <p>La démarche va du descriptif à l'explicatif. (i) <b>Statistique univariée</b> : indicateurs de tendance
 centrale, de dispersion et de forme, tableaux de fréquences, tests de normalité (Jarque-Bera,
 Kolmogorov-Smirnov). (ii) <b>Statistique bivariée</b> : matrices de corrélation de Pearson et de Spearman,
@@ -301,11 +319,11 @@ chk = audit_chk.copy()
 chk.columns = ["Contrôle", "Nombre de cas"]
 decisions = ["→ NA", "→ NA", "→ NA", "→ NA", "(aucun cas)", "nprenatal → NA", "→ NA",
              "variable non utilisée en régression", "OK", "OK", "conservé (seuil ≤ 2 500 g)",
-             "conservés, testés en §10", "conservés, testés en §10", "conservés", "conservés"]
+             "conservés, testés en §3.2", "conservés, testés en §3.2", "conservés", "conservés"]
 chk["Décision"] = decisions
 na_tab = tab("00_NA_apres_nettoyage.csv")
 H.append(f"""
-<h2>5. Nettoyage et préparation des données</h2>
+<h2 class="sec">Nettoyage et préparation des données</h2>
 <p>Le fichier ne contient ni valeur manquante explicite ni doublon exact ({R['audit']['duplicates']} doublon).
 Toutes les variables sont stockées comme des entiers. L'audit systématique (tableau ci-dessous) révèle cependant
 des <b>valeurs manquantes codées par 0</b> et des <b>incohérences logiques</b> entre variables :</p>
@@ -319,7 +337,7 @@ une première visite prénatale mais aucune visite (→ nombre de visites manqua
 <li>la variable <code>deadkids</code> vaut 1 pour 409 premiers-nés, ce qui contredit son libellé : faute de
 documentation, elle n'est pas utilisée comme variable explicative ;</li>
 <li>les valeurs extrêmes (27 poids &lt; 1 000 g, 84 poids &gt; 4 500 g, 48 mères de moins de 16 ans)
-sont biologiquement plausibles : elles sont conservées, et leur influence est mesurée en section 10.</li>
+sont biologiquement plausibles : elles sont conservées, et leur influence est mesurée en section 3.2.</li>
 </ul>
 <p>Des variables dérivées ont été créées pour l'analyse : intensité du tabac en clair, classes d'éducation
 (&lt; 12, 12, 13-15, 16+ ans), classes d'âge (&lt; 20, 20-34, 35+ ans), trimestre de première visite en
@@ -348,7 +366,8 @@ fq_df = pd.DataFrame({"Variable": fq.variable.map(vlab), "Modalité": fq.modalit
                       "Effectif": [f(x, 0) for x in fq.effectif], "%": [f(x * 100, 1) for x in fq.frequence]})
 half = len(fq_df) // 2 + 1
 H.append(f"""
-<h2>6. Statistiques descriptives</h2>
+<h1 class="chap" data-n="2">Analyse descriptive et bivariée</h1>
+<h2 class="sec">Statistiques descriptives</h2>
 <p><b>La variable Y.</b> Le poids de naissance a une moyenne de {f(bw['mean'],1)} g, une médiane de
 {f(bw['50%'],0)} g et un écart-type de {f(bw['std'],1)} g ; la moitié centrale des bébés pèse entre
 {f(bw['25%'],0)} et {f(bw['75%'],0)} g. La distribution est asymétrique à gauche (coefficient
@@ -356,7 +375,7 @@ H.append(f"""
 gauche correspond aux grands prématurés (minimum {f(bw['min'],0)} g). Le test de Jarque-Bera
 (JB = {f(s3['jb'][0],1)}, p {pv(s3['jb'][1])}) rejette la normalité. Cela n'invalide pas les MCO — la
 normalité de Y n'est pas une hypothèse du modèle et, avec plus de 4 500 observations, l'inférence repose sur
-la théorie asymptotique — mais justifie le recours à des méthodes robustes (section 10).</p>
+la théorie asymptotique — mais justifie le recours à des méthodes robustes (section 3.2).</p>
 {fig("03_hist_qq_bweight.png", "Distribution du poids de naissance et diagramme quantile-quantile",
      f"l'histogramme est proche d'une courbe en cloche centrée vers 3 400 g, mais la queue gauche est plus longue que celle de la loi normale ajustée ; sur le Q-Q plot, les points s'écartent de la droite aux deux extrémités, surtout à gauche (bébés de très faible poids). 6,0 % des naissances se situent sous le seuil de 2 500 g.", 92)}
 {table(d_df, "Statistiques descriptives des variables quantitatives (après nettoyage)",
@@ -388,7 +407,7 @@ top_df = pd.DataFrame({"Variable 1": top.x1, "Variable 2": top.x2, "r de Pearson
 vif_df = pd.DataFrame({"Variable": vif.variable, "VIF": [f(x, 2) for x in vif.VIF]})
 smk_corr = pairs[(pairs.x1 == "mbsmoke") | (pairs.x2 == "mbsmoke")].head(5)
 H.append(f"""
-<h2>7. Analyse des corrélations entre variables explicatives</h2>
+<h2 class="sec">Analyse des corrélations entre variables explicatives</h2>
 <p>La matrice de corrélation ci-dessous montre plusieurs liaisons fortes et toutes significatives
 (p &lt; 0,001) : âge de la mère et âge du père (r = {f(pairs.iloc[0].r,2)}), rang de naissance et premier enfant
 (r = {f(pairs.iloc[1].r,2)}, redondance par construction), études de la mère et du père
@@ -396,7 +415,7 @@ H.append(f"""
 (r = {f(pairs.iloc[3].r,2)}). L'âge de la mère est aussi associé à ses études et au fait d'être mariée.</p>
 <p>Le tabac est corrélé <b>négativement</b> au mariage et aux études et <b>positivement</b> à l'alcool : les
 fumeuses cumulent des caractéristiques elles-mêmes associées à un poids plus faible. C'est l'origine du
-risque de biais de variable omise discuté en section 10.</p>
+risque de biais de variable omise discuté en section 3.2.</p>
 {fig("04_heatmap_correlations.png", "Matrice de corrélation de Pearson des variables explicatives",
      "les cases rouges indiquent des corrélations positives, les bleues des corrélations négatives ; l'intensité de la couleur mesure la force du lien. Les blocs « âges » et « études » des deux parents ressortent nettement ; les corrélations du tabac avec les autres variables restent modérées (|r| < 0,25).", 80)}
 <div class="two">{table(top_df, "Les dix corrélations les plus fortes entre variables explicatives")}
@@ -425,7 +444,7 @@ for v, l in [("mrace", "Mère blanche"), ("mmarried", "Mariée"), ("prenatal1", 
     bv_rows.append({"Variable": l, "Mesure": "écart de moyenne (g)", "Valeur": f(bv.loc[v, "valeur"], 1, True),
                     "p-value": pv(bv.loc[v, "p_value"])})
 H.append(f"""
-<h2>8. Lien statistique entre X et Y</h2>
+<h2 class="sec">Lien statistique entre X et Y</h2>
 <p><b>Tabac et poids.</b> Les bébés de mères non fumeuses pèsent en moyenne {f(s5['mean0'],1)} g, contre
 {f(s5['mean1'],1)} g pour les fumeuses : l'écart brut est de <b>{f(s5['diff'],1)} g</b>. Le test t de Welch
 (t = {f(s5['welch_t'],2)}, p {pv(s5['welch_p'])}) et le test non paramétrique de Mann-Whitney
@@ -454,13 +473,14 @@ caractéristiques. La régression multiple permet de les séparer.</p>
 
 f_age = s6["F_age"]
 H.append(f"""
-<h2>9. Analyse de régression</h2>
+<h1 class="chap" data-n="3">Modélisation économétrique</h1>
+<h2 class="sec">Analyse de régression</h2>
 <p><b>Spécification.</b> On estime par MCO le modèle linéaire
 <span class="eq">bweight<sub>i</sub> = β<sub>0</sub> + β<sub>1</sub> mbsmoke<sub>i</sub> + γ′X<sub>i</sub> + ε<sub>i</sub></span>
 en enrichissant progressivement le vecteur de contrôles X : M1 sans contrôle, M2 avec l'âge (et son carré),
 les études et le mariage, M3 avec en plus le rang, le suivi prénatal, l'alcool et l'origine (modèle de
 référence), M4 qui remplace l'indicatrice de tabac par les trois niveaux d'intensité, M5 qui ajoute l'âge et
-les études du père. Les tests de la section 10 rejetant l'homoscédasticité, les erreurs-types sont robustes
+les études du père. Les tests de la section 3.2 rejetant l'homoscédasticité, les erreurs-types sont robustes
 (HC1).</p>
 {table(reg_df, "Résultats des régressions MCO du poids de naissance (en grammes)",
        "Coefficients et, entre parenthèses, erreurs-types robustes HC1. *** p &lt; 0,01 ; ** p &lt; 0,05 ; * p &lt; 0,1. "
@@ -481,7 +501,7 @@ de ces groupes. L'âge n'a pas d'effet propre : le test joint de nullité des co
 au carré donne F = {f(f_age[0],3)} (p = {pv(f_age[1])}), si bien que l'hypothèse de concavité H4 n'est pas
 vérifiée. Enfin, la première visite au premier trimestre a un coefficient négatif ({f(m3['prenatal1'][0],1)} g)
 à nombre de visites donné : ce signe contre-intuitif traduit la forte corrélation entre les deux variables de
-suivi et la sélection des grossesses à risque (section 10). Il ne doit pas être lu comme un effet causal.</p>
+suivi et la sélection des grossesses à risque (section 3.2). Il ne doit pas être lu comme un effet causal.</p>
 <p><b>Qualité de l'ajustement.</b> Le R² de M3 est de {f(fits.loc['M3_complet','R2'],3)} (R² ajusté
 {f(fits.loc['M3_complet','R2_ajuste'],3)}) : le modèle explique environ 11 % de la variance du poids. Ce niveau
 est habituel pour des données individuelles, car le poids dépend d'abord de la durée de gestation et de
@@ -510,7 +530,7 @@ rb_df = pd.DataFrame({"Spécification": rb.specification, "Effet du tabac (g)": 
 dg = pd.DataFrame({"Test": diag.index, "Statistique": [f(x, 2) for x in diag.statistique],
                    "p-value": [pv(p) for p in diag.p_value]})
 H.append(f"""
-<h2>10. Diagnostics statistiques et biais potentiels</h2>
+<h2 class="sec">Diagnostics statistiques et biais potentiels</h2>
 <p><b>Hypothèses du modèle linéaire.</b> Les tests de Breusch-Pagan et de White rejettent
 l'homoscédasticité (voir le tableau des tests ci-dessous) : la variance des résidus dépend des régresseurs. Les coefficients MCO
 restent sans biais, mais leurs erreurs-types usuelles sont incorrectes ; c'est pourquoi toutes les
@@ -566,7 +586,7 @@ g_df = pd.DataFrame({"Critère": g.critere, "Groupe": g.groupe, "n": [f(x, 0) fo
                      "p interaction": [pv(inter.loc[c, "p_value"]) if i == 0 or g.critere.iloc[i - 1] != c else ""
                                        for i, c in enumerate(g.critere)]})
 H.append(f"""
-<h2>11. Analyse par sous-groupes</h2>
+<h2 class="sec">Analyse par sous-groupes</h2>
 <p>Le modèle M3 est ré-estimé séparément dans des sous-populations définies par le statut marital,
 l'origine, le rang de naissance, l'éducation et l'âge de la mère. L'égalité de l'effet du tabac entre groupes
 est testée par un terme d'interaction tabac × groupe dans le modèle complet (test de Wald robuste), et
@@ -597,7 +617,8 @@ l_df = pd.DataFrame({"Variable": [lab_short[i] for i in load.index],
                      **{f"Contrib. {c} (%)": [f(x, 1) for x in contrib_pca[c]] for c in ["CP1", "CP2", "CP3"]}})
 ms = s9["mean_scores_smoke"]
 H.append(f"""
-<h2>12. Analyse en composantes principales (ACP)</h2>
+<h1 class="chap" data-n="4">Analyses factorielles</h1>
+<h2 class="sec">Analyse en composantes principales (ACP)</h2>
 <p>L'ACP résume les liaisons entre les sept variables quantitatives (poids, âge et études de chaque parent,
 nombre de visites, rang de naissance). Les variables étant mesurées dans des unités différentes, l'ACP est
 <b>normée</b> (variables centrées-réduites), c'est-à-dire réalisée sur la matrice des corrélations ;
@@ -625,7 +646,7 @@ sur CP1 et {f(load.loc['bweight','CP2']**2,2)} sur CP2) : il est peu lié linéa
 démographiques des parents, ce qui confirme que sa variabilité provient d'autres facteurs (tabac, durée de
 gestation, génétique). Sur le plan des individus (figure ci-dessous), les fumeuses ont un score moyen de
 {f(ms['1'][0],2)} sur CP1 contre {f(ms['0'][0],2)} pour les non-fumeuses : elles sont en moyenne plus jeunes et
-moins diplômées, ce qui confirme les corrélations de la section 7.</p>
+moins diplômées, ce qui confirme les corrélations de la section 2.2.</p>
 {fig("09_ACP_individus.png", "Projection des individus sur le premier plan factoriel",
      "chaque point est une naissance, colorée selon le statut tabagique ; les croix indiquent les centres de gravité. Celui des fumeuses (orange) est décalé vers la gauche de CP1 (parents plus jeunes et moins diplômés).", 62)}
 """)
@@ -642,7 +663,7 @@ et_df = pd.DataFrame({"Variable": eta2.index, "η² Dim1": [f(x, 2) for x in eta
                       "η² Dim2": [f(x, 2) for x in eta2.Dim2]})
 pfn = mca_cat.loc["PFN_oui"]
 H.append(f"""
-<h2>13. Analyse des correspondances multiples (ACM)</h2>
+<h2 class="sec">Analyse des correspondances multiples (ACM)</h2>
 <p>L'ACM étudie simultanément les liaisons entre les variables qualitatives. Onze variables actives sont
 retenues (Q = {s11['Q']}, K = {s11['K']} modalités, n = {s11['n']}) : intensité du tabac, mariage, origine
 blanche, origine hispanique, naissance à l'étranger, alcool, premier enfant, trimestre de la première visite,
@@ -680,7 +701,8 @@ l'association brute entre tabac et poids passe par ce profil social.</p>
 """)
 
 H.append(f"""
-<h2>14. Discussion et interprétation</h2>
+<h1 class="chap" data-n="5">Discussion et limites</h1>
+<h2 class="sec">Discussion et interprétation</h2>
 <p>Les résultats convergent. D'abord, le tabagisme maternel est associé à une réduction du poids de naissance
 d'environ <b>230 g</b> à caractéristiques égales ({f(b_s[0],1)} g dans le modèle de référence), soit 0,4
 écart-type, et presque à un doublement des chances de faible poids (odds-ratio {f(s6['logit_OR_smoke'],2)}).
@@ -699,7 +721,7 @@ de vue de la santé publique, cela signifie que le coût du tabac se concentre s
 """)
 
 H.append("""
-<h2>15. Limites</h2>
+<h2 class="sec">Limites</h2>
 <ul>
 <li><b>Données observationnelles</b> : malgré les contrôles et les estimateurs d'effet de traitement,
 l'identification repose sur l'hypothèse d'absence de facteurs de confusion non observés (revenu, nutrition,
@@ -719,7 +741,7 @@ fait perdre de l'information, et les modalités rares sont mal représentées.</
 """)
 
 H.append(f"""
-<h2>16. Conclusion et recommandations</h2>
+<h1 class="chap nonum">Conclusion générale et recommandations</h1>
 <p>Ce projet visait à mesurer l'effet du tabagisme maternel sur le poids de naissance et à en évaluer la
 robustesse. Sur 4 642 naissances de Pennsylvanie, les bébés de mères fumeuses pèsent en moyenne 275 g de moins ;
 après contrôle des caractéristiques socio-démographiques et du suivi prénatal, l'écart reste de
@@ -737,7 +759,7 @@ d'une même mère) pour établir la causalité.</p>
 """)
 
 H.append("""
-<h2>17. Références et source des données</h2>
+<h1 class="chap nonum">Bibliographie et source des données</h1>
 <ul class="refs">
 <li>Almond, D., Chay, K. Y. et Lee, D. S. (2005). The costs of low birth weight. <i>Quarterly Journal of
 Economics</i>, 120(3), 1031-1083.</li>
@@ -758,68 +780,256 @@ R (sandwich, lmtest, car, MASS, quantreg, FactoMineR, factoextra, corrplot, json
 """)
 
 plan = pd.DataFrame([
-    ("1. Présentation du thème et des données", "§1, §2", "Section 1"),
-    ("2. Variables Y et X, hypothèses", "§3", "Section 2"),
-    ("3. Distribution de chaque variable", "§6", "Section 3"),
-    ("4. Corrélations entre les X", "§7", "Section 4"),
-    ("5. Lien statistique X-Y, significativité", "§8", "Section 5"),
-    ("6. Régression : estimation, tests, interprétation", "§9", "Section 6"),
-    ("7. Biais statistiques (variable omise, causalité inverse, outliers)", "§10", "Section 7"),
-    ("8. Ré-estimation par groupes", "§11", "Section 8"),
-    ("9. Liens entre variables quantitatives (ACP)", "§12", "Section 9"),
-    ("10. Discussion : enseignements, limites, recommandations", "§14, §15, §16", "Section 10"),
-    ("11. Liens entre variables qualitatives (ACM)", "§13", "Section 11"),
-], columns=["Point du plan du projet", "Rapport", "Scripts R et Python (bloc RÉPONSE)"])
+    ("1. Présentation du thème et des données", "Introduction, §1.1", "Section 1"),
+    ("2. Variables Y et X, hypothèses", "§1.2", "Section 2"),
+    ("3. Distribution de chaque variable", "§2.1", "Section 3"),
+    ("4. Corrélations entre les X", "§2.2", "Section 4"),
+    ("5. Lien statistique X-Y, significativité", "§2.3", "Section 5"),
+    ("6. Régression : estimation, tests, interprétation", "§3.1", "Section 6"),
+    ("7. Biais statistiques (variable omise, causalité inverse, outliers)", "§3.2", "Section 7"),
+    ("8. Ré-estimation par groupes", "§3.3", "Section 8"),
+    ("9. Liens entre variables quantitatives (ACP)", "§4.1", "Section 9"),
+    ("10. Discussion : enseignements, limites, recommandations", "§5.1, §5.2, conclusion", "Section 10"),
+    ("11. Liens entre variables qualitatives (ACM)", "§4.2", "Section 11"),
+], columns=["Point du plan du projet", "Rapport", "Scripts R et Python (ligne RÉPONSE)"])
 H.append(f"""
-<h2>Annexe A — Correspondance avec le plan du projet</h2>
+<h1 class="chap nonum annexes">Annexes</h1>
+<h2 class="sec annex" data-n="A">Annexe A – Correspondance avec le plan du projet</h2>
 {table(plan, "Correspondance entre les onze points demandés et le rapport / les programmes")}
-<h2>Annexe B — Cohérence des implémentations R et Python</h2>
+<h2 class="sec annex" data-n="B">Annexe B – Cohérence des implémentations R et Python</h2>
 {build_coh() or "<p><i>Le fichier tables/R/results_R.json est absent : relancer analysis_R.R puis build_report.py.</i></p>"}
-<h2>Annexe C — Reproductibilité</h2>
+<h2 class="sec annex" data-n="C">Annexe C – Reproductibilité</h2>
 <p>Le dossier du projet contient : <code>dataset_original.csv</code> (données originales converties du .dta,
 non modifiées), <code>dataset_cleaned.csv</code> (données nettoyées), <code>analysis_python.py</code> et
-<code>analysis_R.R</code> (analyses complètes, réponses aux questions en commentaires après chaque section),
+<code>analysis_R.R</code> (analyses complètes, réponse résumée en commentaire après chaque section),
 <code>figures/</code> et <code>tables/</code> (sorties de chaque langage), <code>build_report.py</code> (génération
 de ce rapport à partir des sorties) et <code>README.md</code> (installation et exécution). La graine aléatoire
 est fixée à 20261213. Toutes les valeurs numériques de ce rapport sont lues dans les fichiers produits par le code.</p>
 """)
 
+# ---------------------------------------------------------------------------
+# Structure : numérotation des chapitres, sections, figures et tableaux,
+# table des matières et listes (en-têtes et pagination gérés par Paged.js)
+# ---------------------------------------------------------------------------
+body = "".join(H)
+tok = re.compile(r'<h1 class="chap([^"]*)"(?: data-n="(\d+)")?>(.*?)</h1>|<h2 class="sec([^"]*)"(?: data-n="(\w+)")?>(.*?)</h2>'
+                 r'|<span class="fcap">Figure @@NUM@@ – <span class="ftitle">(.*?)</span>'
+                 r'|<p class="tcap">Tableau @@NUM@@ – <span class="ttitle">(.*?)</span>', re.S)
+toc, lof, lot = [], [], []
+st = {"chap": None, "sec": 0, "fig": 0, "tab": 0, "pref": "", "k": 0}
+
+
+def strip_tags(x):
+    return re.sub(r"<[^>]+>", "", x)
+
+
+def repl(m):
+    st["k"] += 1
+    k = st["k"]
+    if m.group(3) is not None:                      # chapitre
+        cls, n, t = m.group(1), m.group(2), m.group(3)
+        st.update(chap=n, sec=0, fig=0, tab=0, pref=n or "")
+        if st["k"] > 1 and lof and lof[-1] != "sep":
+            lof.append("sep")
+        if lot and lot[-1] != "sep":
+            lot.append("sep")
+        lab = f"Chapitre {n}" if n else t
+        toc.append(("chap", n or "", t, f"h{k}"))
+        num = f'<span class="chapnum">Chapitre {n}</span>' if n else ""
+        return (f'<h1 class="chap{cls}" id="h{k}" data-run-left="{htmlmod.escape(lab)}" '
+                f'>{num}<span class="chaptitle" data-run="{htmlmod.escape(strip_tags(t)) if n else ""}">{t}</span></h1>')
+    if m.group(6) is not None:                      # section
+        cls, n, t = m.group(4), m.group(5), m.group(6)
+        if n:                                       # annexe A, B, C
+            st.update(pref=n, fig=0, tab=0)
+            toc.append(("sec", "", t, f"h{k}"))
+            return f'<h2 class="sec{cls}" id="h{k}">{t}</h2>'
+        st["sec"] += 1
+        num = f'{st["chap"]}.{st["sec"]}'
+        toc.append(("sec", num, t, f"h{k}"))
+        return f'<h2 class="sec{cls}" id="h{k}"><span class="secnum">{num}</span>{t}</h2>'
+    if m.group(7) is not None:                      # figure
+        st["fig"] += 1
+        num = f'{st["pref"]}.{st["fig"]}' if st["pref"] else str(st["fig"])
+        lof.append((num, strip_tags(m.group(7)), f"h{k}"))
+        return f'<span class="fcap" id="h{k}">Figure {num} – <span class="ftitle">{m.group(7)}</span>'
+    st["tab"] += 1                                  # tableau
+    num = f'{st["pref"]}.{st["tab"]}' if st["pref"] else str(st["tab"])
+    lot.append((num, strip_tags(m.group(8)), f"h{k}"))
+    return f'<p class="tcap" id="h{k}">Tableau {num} – <span class="ttitle">{m.group(8)}</span>'
+
+
+body = tok.sub(repl, body)
+
+
+def entries(items, kind):
+    out = ""
+    for it in items:
+        if it == "sep":
+            out += '<li class="sep"></li>'
+            continue
+        num, t, ref = it
+        out += (f'<li class="{kind}"><a href="#{ref}"><span class="n">{num}</span>'
+                f'<span class="t">{t}</span><span class="d"></span></a></li>')
+    return out
+
+
+toc_html = ""
+for kind, num, t, ref in toc:
+    n = f'<span class="n">{num}</span>' if num else ""
+    toc_html += f'<li class="{kind}{" nonum" if not num else ""}"><a href="#{ref}">{n}<span class="t">{t}</span><span class="d"></span></a></li>'
+lof = lof[1:] if lof and lof[0] == "sep" else lof
+lot = lot[1:] if lot and lot[0] == "sep" else lot
+front = (f'<section class="front"><h1 class="fronttitle" data-run="Table des matières">Table des matières</h1>'
+         f'<ol class="toc">{toc_html}</ol></section>'
+         f'<section class="front"><h1 class="fronttitle" data-run="Table des figures">Table des figures</h1>'
+         f'<ol class="lof">{entries(lof, "f")}</ol></section>'
+         f'<section class="front"><h1 class="fronttitle" data-run="Liste des tableaux">Liste des tableaux</h1>'
+         f'<ol class="lof">{entries(lot, "f")}</ol></section>')
+body = body.replace("@@FRONTMATTER@@", front)
+print("Chapitres/sections :", len(toc), "| figures :", len(lof) - lof.count("sep"), "| tableaux :", len(lot) - lot.count("sep"))
+
+FONTS = "".join(
+    f"@font-face {{ font-family: '{fam}'; src: url(data:font/otf;base64,{b64file(os.path.join(AS, 'fonts', fn))}) "
+    f"format('opentype'); font-weight: {w}; font-style: {sty}; }}\n"
+    for fam, fn, w, sty in [("LMRoman", "lmroman12-regular.otf", "normal", "normal"),
+                            ("LMRoman", "lmroman12-bold.otf", "bold", "normal"),
+                            ("LMRoman", "lmroman12-italic.otf", "normal", "italic"),
+                            ("LMRoman", "lmroman10-bolditalic.otf", "bold", "italic"),
+                            ("LMMono", "lmmono10-regular.otf", "normal", "normal")])
+
 CSS = """
-@page { size: A4; }
-body { font-family: 'Liberation Serif', 'Times New Roman', serif; font-size: 11pt; line-height: 1.45; color: #191919; }
-h1 { font-size: 26pt; margin: 0 0 10px; color: #0b3d6e; line-height: 1.15; }
-h2 { font-size: 15pt; color: #0b3d6e; border-bottom: 1.5px solid #0b3d6e; padding-bottom: 3px; margin-top: 26px;
-     page-break-after: avoid; }
-p { text-align: justify; margin: 6px 0; }
-code { font-family: 'Liberation Mono', monospace; font-size: 9.5pt; background: #f2f4f7; padding: 0 2px; }
-.cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
-.cover .univ { font-size: 13pt; text-align: center; color: #444; border-bottom: 1px solid #ccc; padding-bottom: 12px; }
-.cover .ctitle { text-align: center; }
-.cover .sub { text-align: center; font-size: 14pt; color: #333; }
-.ctab { margin: 0 auto 20mm; border-collapse: collapse; font-size: 11pt; }
-.ctab td { padding: 5px 12px; border-bottom: 1px solid #ddd; }
-.ctab td:first-child { font-weight: bold; color: #0b3d6e; }
-.toc { page-break-after: always; } .toc li { margin: 4px 0; }
-figure { margin: 12px auto; text-align: center; page-break-inside: avoid; }
+@page { size: A4; margin: 30mm 25mm 25mm 25mm;
+  @top-left { content: string(runleft, first-except); font-size: 10pt; font-weight: bold; vertical-align: bottom;
+              padding-bottom: 3pt; border-bottom: 0.6pt solid #000; }
+  @top-right { content: string(runright, first-except); font-size: 10pt; font-weight: bold; vertical-align: bottom;
+               padding-bottom: 3pt; border-bottom: 0.6pt solid #000; }
+  @bottom-center { content: ""; font-size: 10.5pt; }
+}
+@page front { @top-left { content: none; border: none; } @top-right { content: string(frontrun, first-except);
+              font-weight: normal; font-variant: small-caps; text-transform: uppercase; font-size: 9.5pt; border: none; } }
+@page cover { margin: 12mm; @top-left { content: none; border: none; } @top-right { content: none; border: none; }
+              @bottom-center { content: none; } }
+html { font-family: 'LMRoman', 'Latin Modern Roman', 'CMU Serif', serif; font-size: 12pt; color: #000; }
+body { line-height: 1.38; margin: 0; }
+p { text-align: justify; margin: 0 0 6pt; text-indent: 1.5em; hyphens: auto; orphans: 2; widows: 2; }
+li p, td p, .tbl p, figcaption p { text-indent: 0; }
+a { color: inherit; text-decoration: none; }
+b, strong { font-weight: bold; }
+code { font-family: 'LMMono', monospace; font-size: 11pt; }
+
+/* Page de garde */
+.cover { page: cover; break-after: page; height: 271mm; box-sizing: border-box; border: 1.2pt solid #8b1a1a;
+         padding: 14mm 16mm 12mm; display: flex; flex-direction: column; text-align: center; }
+.cover p { text-indent: 0; text-align: center; margin: 0; }
+.cv-head { display: flex; align-items: center; justify-content: space-between; }
+.cv-head .logo { width: 25mm; height: auto; }
+.etab p { color: #1f3a93; font-weight: bold; font-size: 9.5pt; text-transform: uppercase; line-height: 1.35; }
+.cv-kind { margin-top: 22mm !important; font-size: 12.5pt; font-style: italic; }
+.cv-title { margin: 6mm 0 0; padding: 9mm 4mm; border-top: 0.9pt solid #000; border-bottom: 0.9pt solid #000; }
+.cv-title .t { font-size: 22pt; font-weight: bold; line-height: 1.45; }
+.cv-sub { margin-top: 8mm !important; font-size: 12pt; line-height: 1.5; }
+.cv-names { margin-top: auto; }
+.cv-names .role { font-weight: bold; font-size: 13pt; margin-top: 7mm; }
+.cv-names .who { font-weight: bold; font-size: 13pt; }
+.cv-year { margin-top: auto !important; font-weight: bold; font-size: 12.5pt; }
+
+/* Pages liminaires */
+.front { page: front; break-before: page; }
+.fronttitle { string-set: frontrun attr(data-run); font-size: 24pt; font-weight: bold; margin: 30mm 0 14mm; }
+.front + .front .fronttitle { }
+ol.toc, ol.lof { list-style: none; padding: 0; margin: 0; }
+ol.toc a, ol.lof a { display: flex; align-items: baseline; }
+ol.toc li.chap { font-weight: bold; margin-top: 11pt; color: #1f3a93; }
+ol.toc li.sec { margin: 3pt 0 0 1.5em; color: #1f3a93; }
+ol.toc li .n { flex: 0 0 auto; }
+ol.toc li.chap .n { min-width: 1.5em; }
+ol.toc li.sec .n { min-width: 2.6em; }
+ol.toc li .t, ol.lof li .t { flex: 0 1 auto; }
+ol.toc li .d, ol.lof li .d { flex: 1 1 auto; border-bottom: 1.4pt dotted #555; margin: 0 4pt; min-width: 12pt;
+                             transform: translateY(-3pt); }
+ol.toc li.chap .d { border-bottom-color: transparent; }
+ol.toc a::after, ol.lof a::after { content: attr(data-page); flex: 0 0 auto; color: #000;
+                                   min-width: 1.6em; text-align: right; }
+ol.toc li.chap a::after { font-weight: bold; }
+ol.lof li.f { margin: 3pt 0 0 1.5em; font-size: 11pt; color: #1f3a93; }
+ol.lof li.f .n { min-width: 2.6em; flex: 0 0 auto; }
+ol.lof li.sep { height: 9pt; }
+
+/* Chapitres et sections */
+h1.chap { break-before: page; string-set: runleft attr(data-run-left);
+          font-size: 24pt; font-weight: bold; margin: 22mm 0 12mm; line-height: 1.25; }
+h1.chap .chapnum { display: block; font-size: 20pt; margin-bottom: 12mm; }
+h1.chap .chaptitle { display: block; string-set: runright attr(data-run); }
+.chapstart .pagedjs_margin-top-left, .chapstart .pagedjs_margin-top-right,
+.chapstart .pagedjs_margin-top-left *, .chapstart .pagedjs_margin-top-right * { visibility: hidden; border-color: transparent; }
+h2.sec { font-size: 14.5pt; font-weight: bold; margin: 16pt 0 8pt; break-after: avoid; }
+h2.sec .secnum { display: inline-block; min-width: 2.4em; }
+h2.annex { margin-top: 18pt; }
+ul, ol.q { margin: 4pt 0 8pt; padding-left: 1.6em; }
+ul { list-style: none; }
+ul > li { position: relative; }
+ul > li::before { content: "—"; position: absolute; left: -1.5em; }
+ul li, ol li { margin: 2pt 0; text-align: justify; }
+.refs li { margin: 5pt 0; }
+
+/* Figures */
+figure { margin: 10pt auto 12pt; text-align: center; break-inside: avoid; }
 figure img { max-width: 100%; }
-figcaption { font-size: 9.5pt; text-align: justify; margin-top: 4px; color: #333; }
-.src { color: #777; font-size: 8.5pt; }
-.tbl { margin: 10px 0; page-break-inside: avoid; }
-.tcap { font-size: 10pt; margin-bottom: 3px; }
-.tnote { font-size: 8.5pt; color: #555; margin-top: 2px; }
-table { border-collapse: collapse; width: 100%; font-size: 8.8pt; font-family: 'Liberation Sans', Arial, sans-serif; }
-th { background: #0b3d6e; color: white; padding: 4px 5px; text-align: left; font-weight: 600; }
-td { padding: 3px 5px; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
-tbody tr:nth-child(even) td { background: #f7f9fb; }
-.se { color: #666; font-size: 8pt; }
-.two { display: flex; gap: 14px; align-items: flex-start; page-break-inside: avoid; }
+figcaption { margin-top: 5pt; font-size: 10.5pt; text-align: center; }
+figcaption .fcap { display: block; font-weight: normal; margin-bottom: 2pt; }
+figcaption .fread { display: block; font-size: 9pt; text-align: justify; color: #222; }
+.src { color: #555; }
+
+/* Tableaux */
+.tbl { margin: 10pt 0 12pt; break-inside: avoid; }
+.tcap { text-indent: 0; text-align: center; font-size: 10.5pt; margin: 0 0 5pt; }
+.tnote { text-indent: 0; font-size: 9pt; color: #222; margin-top: 3pt; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; line-height: 1.25; }
+th { border: 0.7pt solid #000; padding: 3pt 5pt; text-align: left; font-weight: bold; background: none; }
+td { border: 0.5pt solid #000; padding: 2.5pt 5pt; vertical-align: top; }
+.se { color: #444; font-size: 8.5pt; }
+.two { display: flex; gap: 12pt; align-items: flex-start; break-inside: avoid; }
 .two > * { flex: 1; min-width: 0; }
-.eq { display: block; text-align: center; margin: 6px 0; font-style: italic; }
-ul li, ol li { margin: 3px 0; text-align: justify; }
-.refs li { margin: 6px 0; }
+.two:not(:has(figure)) { display: block; }
+.two .tbl, .two figure { margin-top: 4pt; }
+.eq { display: block; text-align: center; margin: 8pt 0; font-style: italic; text-indent: 0; }
 """
 
-html = f"<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>Tabagisme maternel et poids de naissance</title><style>{CSS}</style></head><body>{''.join(H)}</body></html>"
+# Pagination « à la LaTeX » : page de garde non numérotée, pages liminaires en
+# chiffres romains (I, II, ...), corps du texte en chiffres arabes à partir de
+# l'introduction ; renvois de la table des matières calculés après la mise en page.
+PAGINATION_JS = r"""
+function roman(n) { const r = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],
+  [10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let s = ''; for (const [v, c] of r) while (n >= v) { s += c; n -= v; }
+  return s; }
+window.PagedConfig = { auto: true, after: () => {
+  const pages = [...document.querySelectorAll('.pagedjs_page')];
+  let mode = 'cover', n = 0;
+  pages.forEach(pg => {
+    if (pg.querySelector('h1.chap, h1.fronttitle')) pg.classList.add('chapstart');
+    if (mode === 'cover' && pg.querySelector('.front')) { mode = 'front'; n = 0; }
+    if (mode !== 'main' && pg.querySelector('h1.chap')) { mode = 'main'; n = 0; }
+    n += 1;
+    const lab = mode === 'cover' ? '' : (mode === 'front' ? roman(n) : String(n));
+    pg.dataset.label = lab;
+    const box = pg.querySelector('.pagedjs_margin-bottom-center .pagedjs_margin-content');
+    if (box) box.textContent = lab;
+  });
+  document.querySelectorAll('ol.toc a, ol.lof a').forEach(a => {
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    const pg = t && t.closest('.pagedjs_page');
+    a.setAttribute('data-page', pg ? pg.dataset.label : '?');
+  });
+  window.__pagedDone = true;
+} };
+"""
+
+PAGED = open(os.path.join(AS, "paged.polyfill.min.js"), encoding="utf-8").read()
+html = (f"<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>Tabagisme maternel et poids de naissance</title>"
+        f"<style>{FONTS}{CSS}</style>"
+        "<script>" + PAGINATION_JS + "</script>"
+        f"<script>{PAGED}</script></head><body>{body}</body></html>")
 open(os.path.join(ROOT, "tables", "report.html"), "w", encoding="utf-8").write(html)
 
 from playwright.sync_api import sync_playwright  # noqa: E402
@@ -829,11 +1039,8 @@ with sync_playwright() as p:
     browser = p.chromium.launch(**kw)
     page = browser.new_page()
     page.set_content(html, wait_until="load")
-    page.pdf(path=os.path.join(ROOT, "project_report.pdf"), format="A4", print_background=True,
-             display_header_footer=True, header_template="<span></span>",
-             footer_template="<div style='font-size:8pt;width:100%;text-align:center;color:#777;'>"
-                             "Tabagisme maternel et poids de naissance — <span class='pageNumber'></span> / "
-                             "<span class='totalPages'></span></div>",
-             margin={"top": "18mm", "bottom": "18mm", "left": "17mm", "right": "17mm"})
+    page.wait_for_function("window.__pagedDone === true", timeout=300000)
+    page.pdf(path=os.path.join(ROOT, "project_report.pdf"), prefer_css_page_size=True, print_background=True,
+             margin={"top": "0", "bottom": "0", "left": "0", "right": "0"})
     browser.close()
 print("Rapport généré :", os.path.join(ROOT, "project_report.pdf"), "| figures :", FIGN[0], "| tableaux :", TABN[0])
