@@ -28,11 +28,11 @@ FP = os.path.join(ROOT, "figures", "python")
 AS = os.path.join(ROOT, "assets")
 
 # Page de garde (modifier ici si besoin)
-ETABLISSEMENT = ["République Tunisienne",
-                 "Ministère de l'Enseignement Supérieur<br>et de la Recherche Scientifique",
-                 "Université de Tunis El Manar", "École Nationale d'Ingénieurs de Tunis"]
-AUTEUR = "Skander"
-ENCADRANT = ""  # ex. "Pr. Nom Prénom" ; laissé vide = ligne masquée
+ETABLISSEMENT = ["Université Dauphine Tunis"]
+LOGOS = []  # ex. ["assets/logos/logo.png"] : logos affichés de part et d'autre de l'en-tête
+AUTEUR = "Skander Bouzid"
+CLASSE = "M1 AIDA"
+ENCADRANT = "Slim Ayadi"  # laissé vide = ligne masquée
 ANNEE = "2026/2027"
 R = json.load(open(os.path.join(TP, "results_python.json"), encoding="utf-8"))
 RJ = os.path.join(ROOT, "tables", "R", "results_R.json")
@@ -204,16 +204,14 @@ def b64file(path):
     return base64.b64encode(open(path, "rb").read()).decode()
 
 
-LOGO_G = b64file(os.path.join(AS, "logos", "logo_gauche.png"))
-LOGO_D = b64file(os.path.join(AS, "logos", "logo_droite.png"))
+logos = [f'<img src="data:image/png;base64,{b64file(os.path.join(ROOT, l))}" class="logo">' for l in LOGOS]
 etab = "".join(f"<p>{e}</p>" for e in ETABLISSEMENT)
+etab_html = (logos[0] if logos else "") + f'<div class="etab">{etab}</div>' + (logos[-1] if len(logos) > 1 else "")
 encad = f'<p class="role">Encadré par :</p><p class="who">{ENCADRANT}</p>' if ENCADRANT else ""
 H.append(f"""
 <section class="cover">
   <div class="cv-head">
-    <img src="data:image/png;base64,{LOGO_G}" class="logo">
-    <div class="etab">{etab}</div>
-    <img src="data:image/png;base64,{LOGO_D}" class="logo">
+    {etab_html}
   </div>
   <p class="cv-kind">Projet individuel de Statistique et d'Économétrie</p>
   <div class="cv-title">
@@ -222,7 +220,7 @@ H.append(f"""
   <p class="cv-sub">Analyse statistique et économétrique de 4 642 naissances en Pennsylvanie<br>
   (thème 2 : « Poids des nouveau-nés et tabagisme des femmes »)</p>
   <div class="cv-names">
-    <p class="role">Élaboré par :</p><p class="who">{AUTEUR}</p>
+    <p class="role">Réalisé par :</p><p class="who">{AUTEUR}</p><p class="cls">Classe : {CLASSE}</p>
     {encad}
   </div>
   <p class="cv-year">Année universitaire : {ANNEE}</p>
@@ -922,9 +920,10 @@ code { font-family: 'LMMono', monospace; font-size: 11pt; }
 .cover { page: cover; break-after: page; height: 271mm; box-sizing: border-box; border: 1.2pt solid #8b1a1a;
          padding: 14mm 16mm 12mm; display: flex; flex-direction: column; text-align: center; }
 .cover p { text-indent: 0; text-align: center; margin: 0; }
-.cv-head { display: flex; align-items: center; justify-content: space-between; }
+.cv-head { display: flex; align-items: center; justify-content: space-around; margin-top: 6mm; }
 .cv-head .logo { width: 25mm; height: auto; }
-.etab p { color: #1f3a93; font-weight: bold; font-size: 9.5pt; text-transform: uppercase; line-height: 1.35; }
+.etab p { color: #1f3a93; font-weight: bold; font-size: 14pt; text-transform: uppercase; letter-spacing: 0.5pt; line-height: 1.35; }
+.cv-names .cls { font-size: 12pt; margin-top: 2pt; }
 .cv-kind { margin-top: 22mm !important; font-size: 12.5pt; font-style: italic; }
 .cv-title { margin: 6mm 0 0; padding: 9mm 4mm; border-top: 0.9pt solid #000; border-bottom: 0.9pt solid #000; }
 .cv-title .t { font-size: 22pt; font-weight: bold; line-height: 1.45; }

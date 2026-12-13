@@ -30,7 +30,7 @@ projet_poids_naissance/
 ├── analysis_python.py
 ├── analysis_R.R
 ├── build_report.py
-├── assets/       (Paged.js, polices Latin Modern, logos de la page de garde)
+├── assets/       (Paged.js, polices Latin Modern)
 ├── README.md
 ├── dataset_original.csv
 ├── dataset_cleaned.csv
@@ -78,7 +78,7 @@ Sous RStudio : ouvrir le projet, définir le répertoire de travail sur ce dossi
 pip install playwright && playwright install chromium   # ou CHROME_PATH=/chemin/vers/chrome
 python build_report.py             # lit tables/python et tables/R, écrit project_report.pdf
                                    # mise en page type rapport LaTeX (Paged.js + Latin Modern, dans assets/) ;
-                                   # page de garde modifiable en tête de build_report.py (AUTEUR, ENCADRANT...)
+                                   # page de garde modifiable en tête de build_report.py (ETABLISSEMENT, AUTEUR, CLASSE, ENCADRANT, LOGOS)
 ```
 
 ## Correspondance avec le plan du sujet
