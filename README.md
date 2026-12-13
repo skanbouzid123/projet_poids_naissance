@@ -10,8 +10,8 @@ en 11 points du sujet.
 | Fichier / dossier | Description |
 |---|---|
 | `project_report.pdf` | Rapport final (en français) |
-| `analysis_python.py` | Implémentation Python complète, réponses aux 11 questions en commentaires (blocs `RÉPONSE`) |
-| `analysis_R.R` | Implémentation R indépendante et équivalente, mêmes blocs `RÉPONSE` |
+| `analysis_python.py` | Implémentation Python complète, résumé d'une ligne `RÉPONSE` après chaque section (réponses détaillées dans le rapport) |
+| `analysis_R.R` | Implémentation R indépendante et équivalente, mêmes lignes `RÉPONSE` |
 | `dataset_original.csv` | Données originales (conversion sans modification de `data_raw/cattaneo2.dta`) |
 | `dataset_cleaned.csv` | Données nettoyées (écrites par `analysis_python.py`) |
 | `data_raw/cattaneo2.dta` | Fichier Stata d'origine (MD5 `3ef69dc37367bf510bf46edd3526689b`) |
@@ -80,7 +80,7 @@ python build_report.py             # lit tables/python et tables/R, écrit proje
 
 ## Correspondance avec le plan du sujet
 
-| Point | Script (bloc `RÉPONSE`) | Rapport |
+| Point | Script (ligne `RÉPONSE`) | Rapport |
 |---|---|---|
 | 1. Thème et données | Section 1 | §1-2 |
 | 2. Variables et hypothèses | Section 2 | §3 |
@@ -99,5 +99,5 @@ python build_report.py             # lit tables/python et tables/R, écrit proje
 Zéros non plausibles recodés en manquants (`fage`, `fedu`, `medu`, `order`), 12 incohérences
 visites / trimestre corrigées, `monthslb` non défini pour les premiers-nés (exclu des modèles),
 `deadkids` incohérent avec `fbaby` (non utilisé en régression), valeurs extrêmes plausibles conservées
-et testées (distance de Cook, Huber, régressions quantiles). Détails : bloc `RÉPONSE — AUDIT` des scripts
+et testées (distance de Cook, Huber, régressions quantiles). Détails : ligne `RÉPONSE (audit)` des scripts
 et §5 du rapport.

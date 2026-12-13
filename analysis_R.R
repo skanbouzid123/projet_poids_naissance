@@ -22,8 +22,8 @@
 #      figures/R/*.png, tables/R/*.csv, tables/R/results_R.json,
 #      tables/R/dataset_cleaned_R.csv (contrôle : identique à dataset_cleaned.csv)
 #
-#  Les réponses aux questions du professeur figurent dans les blocs de
-#  commentaires « RÉPONSE » placés directement après chaque section de code.
+#  Les réponses détaillées aux questions du professeur figurent dans le rapport
+#  (project_report.pdf) ; une ligne « RÉPONSE » résume chaque section du code.
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -144,40 +144,7 @@ if (file.exists(f_py)) {
 RESULTS$audit <- list(n = nrow(raw), p = ncol(raw), duplicates = n_dup, na_after = as.list(na_after),
                       checks = as.list(checks))
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — AUDIT ET PRÉPARATION DES DONNÉES
-# Résultat : 4 642 observations x 23 variables, toutes numériques (entiers), aucune
-# valeur manquante explicite (NA) et aucun doublon exact. L'audit révèle toutefois
-# des valeurs manquantes « déguisées » et des incohérences :
-#   * fage = 0 (294 cas), fedu = 0 (251) et medu = 0 (42) : un âge du père nul est
-#     impossible et 0 année d'études est très improbable (0,9 % des mères contre
-#     une proportion quasi nulle dans les statistiques de l'époque) -> codes de
-#     non-réponse, recodés en NA.
-#   * order = 0 pour 4 enfants qui ne sont pas des premiers-nés -> NA. La modalité
-#     order = 4 n'existe pas (le codage saute de 3 à 5) : particularité de
-#     l'extrait d'origine ; la variable n'est utilisée que dans l'ACP.
-#   * 12 mères déclarent une 1re visite prénatale (prenatal >= 1) mais 0 visite
-#     (nprenatal = 0) -> nprenatal mis à NA pour ces 12 cas.
-#   * monthslb (mois depuis la naissance précédente) vaut 0 pour les 2 033
-#     premiers-nés (non défini) et pour 212 enfants de rang >= 2 (impossible) ->
-#     NA. Il reste 2 397 valeurs : la variable est exclue des régressions et de l'ACP.
-#   * deadkids = 1 pour 409 premiers-nés, ce qui contredit son libellé (« naissances
-#     antérieures où le nouveau-né est décédé »). Faute de documentation
-#     permettant de trancher, la variable n'est PAS utilisée comme régresseur
-#     (elle est seulement décrite).
-#   * 1 bébé de exactement 2 500 g est codé lbweight = 1 : seuil « <= 2 500 g »
-#     dans la source ; laissé tel quel (impact négligeable).
-#   * Valeurs extrêmes : 27 poids < 1 000 g, 84 poids > 4 500 g, 48 mères de moins
-#     de 16 ans, 5 mères avec plus de 25 visites. Elles sont biologiquement
-#     plausibles (grands prématurés, macrosomies, grossesses adolescentes, grossesses
-#     à risque) : elles sont CONSERVÉES et leur influence est testée en section 7.
-# Le fichier original (dataset_original.csv) n'est jamais modifié ; le jeu nettoyé
-# est enregistré séparément (dataset_cleaned.csv). Les modèles sont estimés sur
-# les cas complets de leurs variables (n = 4 589 pour M1-M4, 4 255 avec les
-# variables du père). Limite : la suppression des cas incomplets suppose des
-# données manquantes aléatoires ; elle concerne ici 1,1 % de l'échantillon pour les
-# modèles principaux, donc le risque de biais de sélection est faible.
-# ---------------------------------------------------------------------------
+# RÉPONSE (audit) : 4 642 obs. x 23 var. ; zéros impossibles (fage, fedu, medu, order, monthslb) et 12 nprenatal incohérents recodés en NA ; valeurs extrêmes conservées.
 
 # -----------------------------------------------------------------------------
 # SECTION 1 — Présentation du thème et de la base de données
@@ -187,28 +154,7 @@ cat("Observations :", nrow(df), "; variables :", ncol(raw), "\n")
 cat(sprintf("Part de mères fumeuses : %.4f\nPoids moyen : %.1f g\n", mean(df$mbsmoke), mean(df$bweight)))
 RESULTS$s1 <- list(share_smokers = mean(df$mbsmoke), mean_bw = mean(df$bweight))
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 1 : PRÉSENTATION DU THÈME ET DES DONNÉES
-# Thème : effet du tabagisme maternel pendant la grossesse sur le poids de
-# naissance. Le faible poids de naissance (< 2 500 g) est un prédicteur majeur de
-# mortalité infantile et de difficultés de santé et de scolarité ultérieures ; le
-# tabac est le principal facteur de risque évitable.
-# Source : jeu « cattaneo2 », extrait diffusé par StataCorp (jeu d'exemple
-# officiel, manuel [TE] teffects) des données utilisées par Cattaneo (2010,
-# Journal of Econometrics, 155(1), 138-154). Il s'agit de naissances uniques
-# (singletons) de Pennsylvanie (États-Unis) issues des fichiers de natalité
-# utilisés par Almond, Chay & Lee (2005, Quarterly Journal of Economics) - fin des
-# années 1980 / début des années 1990.
-# Population : naissances vivantes uniques en Pennsylvanie ; échantillon :
-# 4 642 naissances (unité statistique = la naissance / le couple mère-enfant).
-# Contexte chiffré : 18,6 % des mères ont fumé pendant la grossesse ; poids moyen
-# 3 361,7 g. Authenticité vérifiée : l'estimateur d'ajustement par régression du
-# manuel Stata (teffects ra, covariables prenatal1 mmarried mage fbaby) est
-# reproduit exactement (ATE = -239,64 g ; moyenne potentielle des non-fumeuses
-# = 3 403,24 g).
-# Limite : données observationnelles (pas d'expérience contrôlée), anciennes et
-# limitées à un État -> la validité externe actuelle est limitée.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 1) : cattaneo2 (Cattaneo 2010) : 4 642 naissances uniques en Pennsylvanie ; 18,6 % de fumeuses, poids moyen 3 362 g.
 
 # -----------------------------------------------------------------------------
 # SECTION 2 — Variables d'intérêt et hypothèses
@@ -223,30 +169,7 @@ variables <- data.frame(
 savetab(variables, "02_variables_hypotheses.csv", row.names = FALSE)
 print(variables)
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 2 : VARIABLES ET HYPOTHÈSES
-# Variable endogène Y : bweight, poids de naissance en grammes (quantitative
-# continue). Variante binaire : lbweight (faible poids < 2 500 g), modélisée par
-# un logit en complément.
-# Variable explicative principale : mbsmoke (mère fumeuse) et son intensité
-# msmoke (0, 1-5, 6-10, 11+ cigarettes/jour).
-# Hypothèses (sens attendu des relations) :
-#   H1 : tabac -> poids plus faible (signe -), avec un effet croissant avec
-#        l'intensité (relation dose-réponse) : la nicotine et le monoxyde de
-#        carbone réduisent l'oxygénation et la croissance du fœtus.
-#   H2 : capital socio-économique (études de la mère medu, mariage mmarried) -> + :
-#        meilleure nutrition, moindre stress, meilleur accès aux soins.
-#   H3 : suivi prénatal (prenatal1, nprenatal) -> + ; mais nprenatal est
-#        potentiellement endogène (causalité inverse : une grossesse plus courte
-#        laisse moins de temps pour les visites ; une grossesse à risque en
-#        entraîne plus).
-#   H4 : âge de la mère -> relation concave (risques accrus aux âges extrêmes).
-#   H5 : premier enfant (fbaby) -> - (les premiers-nés sont en moyenne plus légers).
-#   H6 : alcool -> - ; mère blanche (mrace) -> + (écarts ethniques bien documentés
-#        aux États-Unis) ; mère née à l'étranger -> + (« healthy immigrant effect »).
-# Les variables du père (fage, fedu) servent de contrôles supplémentaires (test du
-# biais de variable omise).
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 2) : Y = bweight (g) ; X principale = mbsmoke / msmoke ; H1 : tabac -> poids plus faible, effet croissant avec l'intensité.
 
 # -----------------------------------------------------------------------------
 # SECTION 3 — Distribution de chaque variable
@@ -330,33 +253,7 @@ barplot(table(df$prenatal_cat), col = C_NON, border = NA, main = "Trimestre de l
         ylab = "Effectif")
 dev.off()
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 3 : DISTRIBUTIONS UNIVARIÉES
-# Poids de naissance (Y) : moyenne 3 361,7 g, médiane 3 390 g, écart-type 578,8 g,
-# min 340 g, Q1 3 033 g, Q3 3 725 g, max 5 500 g. Asymétrie négative (skewness
-# = -0,79) et queues épaisses (kurtosis en excès = 2,79) : la queue gauche est
-# formée par les prématurés. Jarque-Bera = 1 980,8 (p < 0,001) et Kolmogorov-Smirnov
-# (p < 0,001) rejettent la normalité. Ce n'est pas bloquant pour les MCO (la
-# normalité de Y n'est pas requise ; avec n > 4 000, l'inférence repose sur les
-# propriétés asymptotiques), mais cela justifie les vérifications robustes
-# (régression quantile, section 7). 6,0 % des bébés pèsent moins de 2 500 g.
-# Variables quantitatives : âge de la mère 26,5 ans en moyenne (écart-type 5,6 ;
-# 13-45 ans) ; études de la mère 12,8 ans (12 ans = fin du secondaire américain,
-# mode très marqué) ; âge du père 29,1 ans ; études du père 13,0 ans ; visites
-# prénatales 10,8 (0-40, distribution leptokurtique) ; rang de naissance 1,89
-# (asymétrie forte : 2,35) ; intervalle intergénésique 44,7 mois (médiane 34,
-# très asymétrique).
-# Variables qualitatives : 18,6 % de fumeuses (4,3 % : 1-5 cig/j ; 7,3 % : 6-10 ;
-# 7,0 % : 11+) ; 70,0 % de mères mariées ; 43,8 % de premiers enfants ; 80,1 %
-# de 1re visite au 1er trimestre (15,0 % au 2e, 3,3 % au 3e, 1,5 % aucune) ;
-# 3,2 % de consommation d'alcool ; 84,1 % de mères blanches ; 3,4 % d'hispaniques ;
-# 5,3 % de mères nées à l'étranger.
-# Interprétation : l'échantillon est dominé par des mères blanches, mariées et
-# suivies tôt ; les groupes hispanique, étranger et alcool sont petits (< 250
-# cas), ce qui limitera la précision des estimations les concernant.
-# Figures : 03_hist_qq_bweight, 03_histogrammes_quanti, 03_boxplots_quanti,
-# 03_barres_binaires, 03_barres_tabac_prenatal.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 3) : bweight asymétrique à gauche (normalité rejetée, sans gravité vu n) ; 6,0 % < 2 500 g ; mères surtout blanches, mariées, suivies tôt.
 
 # -----------------------------------------------------------------------------
 # SECTION 4 — Corrélations entre variables explicatives
@@ -392,29 +289,7 @@ savetab(data.frame(variable = names(vif_val), VIF = unname(vif_val)), "04_VIF.cs
 print(round(vif_val, 3))
 RESULTS$s4 <- list(top_pairs = head(pairs, 8), vif = as.list(round(vif_val, 3)))
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 4 : CORRÉLATIONS ENTRE VARIABLES EXPLICATIVES
-# Oui, plusieurs X sont corrélées (toutes les corrélations citées : p < 0,001) :
-#   * âge de la mère / âge du père : r = 0,76 ;
-#   * rang de naissance / premier enfant : r = -0,71 (quasi-redondance par
-#     construction) ;
-#   * études de la mère / études du père : r = 0,66 (homogamie éducative) ;
-#   * nombre de visites / 1re visite au 1er trimestre : r = 0,48 ;
-#   * âge de la mère / études (0,46) et / mariage (0,45) ; mariage / mère blanche
-#     (0,39) ; hispanique / née à l'étranger (0,36).
-# Le tabac est corrélé négativement au capital socio-économique : r(tabac, mariée)
-# = -0,23, r(tabac, études) = -0,22, et positivement à l'alcool (r = 0,16). C'est
-# précisément ce qui crée un risque de biais de variable omise dans une régression
-# simple (section 7).
-# Multicollinéarité : les facteurs d'inflation de la variance (VIF) sont tous
-# inférieurs à 3 (maximum 2,98 pour l'âge de la mère, 2,45 pour l'âge du père),
-# loin du seuil d'alerte usuel (5 ou 10) : pas de multicollinéarité gênante. Pour
-# éviter la redondance, on n'introduit pas simultanément order et fbaby, et l'âge
-# du père n'est ajouté qu'en test de robustesse. Le « condition number » élevé
-# signalé par la sortie MCO vient du terme mage² (colinéarité structurelle
-# mage/mage², sans conséquence sur l'effet du tabac).
-# Figure : 04_heatmap_correlations.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 4) : corrélations notables (âges r = 0,76 ; études r = 0,66) mais tous les VIF < 3 : pas de multicollinéarité gênante.
 
 # -----------------------------------------------------------------------------
 # SECTION 5 — Lien statistique entre X et Y
@@ -485,33 +360,7 @@ for (v in c("mage", "medu", "nprenatal")) {
 }
 dev.off()
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 5 : LIEN STATISTIQUE ENTRE X ET Y
-# Tabac : poids moyen de 3 412,9 g chez les non-fumeuses contre 3 137,7 g chez
-# les fumeuses, soit un écart brut de -275,3 g. Test t de Welch : t = -12,97,
-# p < 0,001 ; test non paramétrique de Mann-Whitney : p < 0,001. Le d de Cohen
-# (-0,48) correspond à un effet « moyen ». Le lien existe donc a priori et il est
-# très significatif.
-# Dose-réponse : 3 412,9 g (0 cig/j), 3 194,4 g (1-5), 3 135,3 g (6-10),
-# 3 105,4 g (11+). ANOVA : F = 55,90, p < 0,001 ; Kruskal-Wallis : H = 188,0,
-# p < 0,001. Le poids décroît de façon monotone avec l'intensité (H1 confirmée
-# au niveau descriptif).
-# Faible poids : 11,0 % chez les fumeuses contre 4,9 % chez les non-fumeuses
-# (risque x 2,2) ; khi-deux = 45,07, p < 0,001.
-# Autres X (corrélation de Pearson avec Y, toutes p < 0,001 sauf mention) :
-# visites prénatales r = 0,23 ; études du père 0,12 ; études de la mère 0,11 ;
-# âge de la mère 0,11 ; âge du père 0,08 ; rang de naissance 0,02 (p = 0,12, non
-# significatif) ; intervalle intergénésique -0,02 (p = 0,26, n.s.). Les liens
-# sont réels mais faibles.
-# Écarts de moyennes (modalité 1 - modalité 0) : mère blanche +324 g, mariée
-# +228 g, 1re visite au 1er trimestre +146 g (p < 0,001) ; alcool -175 g
-# (p < 0,001) ; premier enfant -57 g (p < 0,001) ; hispanique -31 g (p = 0,42)
-# et née à l'étranger -43 g (p = 0,25) non significatifs.
-# Limite : ces comparaisons sont bivariées ; les fumeuses étant plus souvent non
-# mariées et moins diplômées, l'écart brut de -275 g mélange l'effet du tabac et
-# celui de ces caractéristiques -> modélisation multivariée (section 6).
-# Figures : 05_bweight_par_tabac, 05_nuages_bweight_quanti, 05_ecarts_binaires.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 5) : écart brut fumeuses / non-fumeuses = -275 g (Welch p < 0,001), poids décroissant avec l'intensité du tabac.
 
 # -----------------------------------------------------------------------------
 # SECTION 6 — Régression
@@ -607,44 +456,7 @@ arrows(1:3, dose$lo, 1:3, dose$hi, angle = 90, code = 3, length = .05, col = C_S
 axis(1, 1:3, dose$cat); abline(h = 0)
 dev.off()
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 6 : RÉGRESSION LINÉAIRE (MCO)
-# Modèles (erreurs-types robustes à l'hétéroscédasticité HC1, voir section 7) :
-#   M1 bweight ~ tabac                              : b = -274,1 g (se 21,4) ; R² = 0,034
-#   M2 + âge, âge², études, mariage                 : b = -219,5 g (se 22,7) ; R² = 0,055
-#   M3 + 1er enfant, visites, alcool, origine...    : b = -229,5 g (se 22,6) ; R² = 0,113
-#   M5 = M3 + âge et études du père (n = 4 255)     : b = -234,0 g (se 24,2) ; R² = 0,111
-# Modèle de référence M3 (n = 4 589) : toutes choses égales par ailleurs, le bébé
-# d'une fumeuse pèse en moyenne 229,5 g de moins (IC 95 % : [-273,8 ; -185,2]),
-# z = -10,15, p < 0,001 : très significatif, H1 confirmée.
-# Autres coefficients de M3 : mère blanche +243,2 g (p < 0,001) ; chaque visite
-# prénatale +32,4 g (p < 0,001) ; premier enfant -89,8 g (p < 0,001) ; mariée
-# +49,6 g (p = 0,040) ; études +6,8 g par année (p = 0,099, significatif à 10 %
-# seulement) ; alcool -22,0 g (p = 0,64), hispanique et née à l'étranger non
-# significatifs (groupes trop petits). L'âge n'a pas d'effet propre une fois les
-# autres variables contrôlées (test joint âge + âge² : F = 0,047, p = 0,95) :
-# l'hypothèse de concavité H4 n'est pas confirmée. La 1re visite au 1er
-# trimestre a un coefficient NÉGATIF (-99,5 g, p < 0,001) à nombre de visites
-# donné : ce signe contre-intuitif s'explique par la forte corrélation avec
-# nprenatal et par la sélection (voir section 7) ; il ne doit pas être interprété
-# causalement.
-# Qualité d'ajustement : R² = 0,113 et R² ajusté = 0,111 : le modèle explique
-# 11 % de la variance du poids, ce qui est habituel pour des données individuelles
-# (le poids dépend surtout de la durée de gestation et de facteurs génétiques
-# non observés). Le test F global (F = 48,8, p < 0,001) et le test F emboîté M3 vs
-# M1 (F = 37,3, p < 0,001) montrent que les contrôles sont conjointement
-# significatifs. AIC/BIC sont minimaux pour M3/M4 parmi les modèles estimés sur
-# le même échantillon.
-# Note R : AIC(lm) de R vaut l'AIC de statsmodels + 2 (R compte la variance
-# résiduelle comme paramètre) ; le classement des modèles est identique.
-# Dose-réponse (M4) : 1-5 cig/j : -131,2 g ; 6-10 : -222,8 g ; 11+ : -299,9 g
-# (tous p < 0,001). L'égalité des trois effets est rejetée (F = 5,83, p = 0,003) :
-# l'effet augmente avec la consommation, argument fort en faveur d'un lien causal.
-# Faible poids (logit) : odds-ratio du tabac = 1,96 (IC 95 % [1,45 ; 2,65],
-# p < 0,001) ; effet marginal moyen = +3,5 points de probabilité de faible poids
-# (par rapport à un taux de base de 6 %).
-# Figures : 06_coefficients_M3, 06_dose_reponse.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 6) : M3 (référence) : tabac = -229,5 g, IC 95 % [-273,8 ; -185,2], p < 0,001, R² = 0,113 ; dose-réponse -131 / -223 / -300 g ; OR logit = 1,96.
 
 # -----------------------------------------------------------------------------
 # SECTION 7 — Biais statistiques et diagnostics
@@ -743,50 +555,7 @@ abline(h = coef(m3)["mbsmoke"], col = C_NON, lty = 2)
 legend("bottomleft", c("Régression quantile (IC 95 %)", "MCO"), col = c(C_SMK, C_NON), lty = c(1, 2), bty = "n")
 dev.off()
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 7 : BIAIS STATISTIQUES ET DIAGNOSTICS
-# 1) Biais de variable omise : l'effet passe de -274,1 g (M1) à -219,5 g (M2) dès
-#    que l'on contrôle l'âge, les études et le mariage : environ 20 % de l'écart
-#    brut reflète le profil socio-économique des fumeuses (corrélées négativement
-#    au mariage et aux études, eux-mêmes associés à un poids plus élevé). Ajouter
-#    ensuite les autres contrôles (M3 : -229,5 g) et les caractéristiques du père
-#    (M5 : -234,0 g) ne modifie presque plus l'estimation : l'effet est stable.
-#    Les estimateurs d'effet de traitement donnent la même chose : ajustement par
-#    régression ATE = -229,2 g ; pondération par l'inverse du score de propension
-#    (IPW) ATE = -235,2 g. Il subsiste un risque de biais dû à des variables non
-#    observées (revenu, alimentation, stress, autres drogues, tabagisme passif),
-#    probablement dans le sens d'une surestimation de l'effet en valeur absolue.
-# 2) Causalité inverse : le poids du bébé ne peut pas causer le tabagisme
-#    antérieur, donc pas de causalité inverse pour la variable d'intérêt. En
-#    revanche, nprenatal est endogène : une naissance prématurée (donc légère)
-#    raccourcit mécaniquement la période de suivi, ce qui explique en partie son
-#    coefficient fortement positif. En retirant nprenatal, l'effet du tabac
-#    devient -237,5 g : la conclusion ne dépend pas de cette « mauvaise variable de
-#    contrôle ». Le tabac déclaré est aussi sujet à une sous-déclaration (erreur de
-#    mesure) qui atténue l'effet vers 0.
-# 3) Valeurs aberrantes / influentes : 253 observations ont une distance de Cook
-#    > 4/n, 55 ont un résidu studentisé |t| > 3 et 523 un levier > 2k/n. Sans les
-#    observations influentes : -215,7 g ; régression robuste de Huber : -224,4 g.
-#    Les outliers ne pilotent donc pas le résultat.
-# 4) Tests de spécification : Breusch-Pagan (LM = 97,3, p < 0,001) et White
-#    (LM = 344,7, p < 0,001) rejettent l'homoscédasticité -> nous utilisons des
-#    erreurs-types robustes HC1 (les conclusions restent inchangées). Le test RESET
-#    (F = 16,7, p < 0,001) indique une forme fonctionnelle imparfaite (relations
-#    non linéaires, par exemple avec le nombre de visites). Les résidus ne sont pas
-#    normaux (Jarque-Bera = 1 299, p < 0,001 ; asymétrie gauche), sans gravité vu n.
-# 5) Hétérogénéité le long de la distribution (régression quantile) : -257,6 g au
-#    10e centile, -222,2 g (25e), -215,4 g (médiane), -231,0 g (75e), -265,0 g
-#    (90e) [Python/statsmodels : -257,9 g au 10e centile ; solutions non uniques
-#    du programme linéaire ; erreurs-types quantreg « nid »]. L'effet est
-#    significatif partout et plus fort dans la queue basse,
-#    là où se situent les bébés les plus vulnérables.
-# Conclusion : l'effet négatif du tabac (entre -215 et -265 g selon les
-# spécifications) est robuste ; la causalité n'est pas démontrée au sens strict
-# (données observationnelles), mais la stabilité de l'estimation, la
-# dose-réponse et la cohérence avec la littérature médicale la rendent très
-# plausible.
-# Figures : 07_diagnostics_residus, 07_regression_quantile, 07_robustesse.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 7) : effet stable entre -215 et -265 g (contrôles, IPW, Huber, quantiles) ; hétéroscédasticité -> erreurs-types HC1 ; nprenatal endogène.
 
 # -----------------------------------------------------------------------------
 # SECTION 8 — Analyse par groupes
@@ -847,32 +616,7 @@ axis(2, seq_len(nrow(gp)), paste0(gp$critere, " : ", gp$groupe, " (n=", gp$n, ")
 abline(v = coef(m3)["mbsmoke"], lty = 2, col = C_NON); abline(v = 0)
 dev.off()
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 8 : ANALYSE PAR GROUPES
-# Le modèle M3 est ré-estimé séparément par sous-groupe (effet du tabac, IC 95 %
-# robustes), puis on teste l'égalité des effets par un terme d'interaction
-# tabac x groupe (test de Wald robuste) :
-#   * Statut marital : mariées -259,3 g ; non mariées -195,9 g ; interaction
-#     p = 0,14 (non significative). Test de Chow sur l'ensemble des coefficients :
-#     F = 1,385, p = 0,165 -> pas de différence structurelle.
-#   * Origine : mères blanches -257,7 g (p < 0,001) ; non blanches -78,6 g
-#     (p = 0,21, non significatif, n = 706) ; interaction p = 0,012 : l'effet est
-#     significativement plus fort chez les mères blanches.
-#   * Rang : premier enfant -152,0 g ; rang 2 et plus -284,9 g ; interaction
-#     p = 0,005 : l'effet est plus fort pour les naissances de rang >= 2
-#     (tabagisme plus ancien / cumulé).
-#   * Éducation : <= 12 ans -232,0 g ; > 12 ans -214,5 g ; interaction p = 0,92 :
-#     pas de différence.
-#   * Âge : < 20 ans -127,5 g ; 20-34 ans -241,0 g ; 35 ans et + -392,8 g (IC très
-#     large, n = 366) ; test joint p = 0,013 : l'effet s'aggrave avec l'âge de la
-#     mère (exposition cumulée plus longue).
-# Interprétation : le tabac réduit le poids dans tous les groupes où l'effectif
-# est suffisant, mais l'intensité de l'effet varie avec l'âge, le rang de
-# naissance et l'origine. Limites : petits sous-groupes (non blanches, 35+ ans)
-# -> intervalles larges ; tests multiples (5 comparaisons) -> une différence au
-# seuil de 5 % doit être lue avec prudence.
-# Figure : 08_effet_par_groupe.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 8) : effet présent dans tous les groupes, plus fort pour les mères plus âgées, les rangs >= 2 et les mères blanches.
 
 # -----------------------------------------------------------------------------
 # SECTION 9 — ACP sur les variables quantitatives
@@ -915,34 +659,7 @@ print(fviz_pca_ind(res_pca, geom = "point", habillage = factor(d_pca$smoker), pa
                    addEllipses = TRUE, alpha.ind = .3, pointsize = .6, title = "Individus sur le premier plan factoriel"))
 dev.off()
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 9 : ANALYSE EN COMPOSANTES PRINCIPALES (ACP NORMÉE)
-# Variables actives : poids, âge et études de la mère, âge et études du père,
-# nombre de visites, rang de naissance (n = 4 251 cas complets, variables
-# centrées-réduites -> ACP sur la matrice des corrélations).
-# Valeurs propres : 2,603 (37,2 %), 1,454 (20,8 %), 1,080 (15,4 %), puis 0,767,
-# 0,542, 0,344, 0,210. Critère de Kaiser (valeur propre > 1) : 3 composantes,
-# qui résument 73,4 % de l'inertie ; le coude de l'éboulis est après la 3e.
-#   * CP1 (37,2 %) : âge de la mère (corrélation 0,84), âge du père (0,78), études
-#     de la mère (0,74) et du père (0,73) -> axe de « maturité et capital
-#     socio-économique du couple ».
-#   * CP2 (20,8 %) : rang de naissance (0,81) opposé au nombre de visites
-#     (-0,45) et aux études (-0,38 / -0,36) -> axe « famille nombreuse vs suivi et
-#     diplôme ».
-#   * CP3 (15,4 %) : poids de naissance (0,78 ; contribution 55,7 %) et visites
-#     (0,51) -> axe « santé néonatale / suivi de grossesse ».
-# Le poids de naissance est mal représenté sur le premier plan (cos² = 0,06 sur
-# CP1 et 0,05 sur CP2) : il est presque indépendant des caractéristiques
-# démographiques du couple, ce qui confirme que la variance du poids provient
-# d'autres facteurs (tabac, gestation, génétique). Sur le plan des individus,
-# les fumeuses ont un score moyen de -0,70 sur CP1 contre +0,14 pour les
-# non-fumeuses : elles sont en moyenne plus jeunes et moins diplômées (cohérent
-# avec la section 4).
-# Limites : l'ACP est descriptive ; elle ne contient pas le tabac (qualitatif)
-# et suppose des relations linéaires.
-# Figures : 09_ACP_eboulis, 09_ACP_cercle_CP1_CP2, 09_ACP_cercle_CP1_CP3,
-# 09_ACP_individus.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 9) : 3 axes (73,4 %) : CP1 maturité / capital socio-éco., CP2 rang vs suivi, CP3 poids / visites ; fumeuses plus jeunes et moins diplômées.
 
 # -----------------------------------------------------------------------------
 # SECTION 10 — Discussion des résultats
@@ -950,34 +667,7 @@ dev.off()
 titre("SECTION 10 — SYNTHÈSE")
 print(robust_tab[, c("specification", "effet_tabac", "se")], digits = 4)
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 10 : DISCUSSION DES RÉSULTATS
-# Principaux enseignements :
-#   1. Le tabagisme maternel est associé à une baisse du poids de naissance
-#      d'environ 230 g toutes choses égales par ailleurs (M3 : -229,5 g,
-#      p < 0,001), soit 0,4 écart-type, et double presque le risque de faible poids
-#      (odds-ratio 1,96).
-#   2. L'effet est dose-dépendant (-131 g pour 1-5 cig/j jusqu'à -300 g pour 11+).
-#   3. Il est robuste : entre -215 et -265 g quelles que soient la spécification,
-#      l'exclusion des valeurs influentes, la méthode (Huber, quantiles,
-#      ajustement par régression, IPW) ou l'ajout des caractéristiques du père.
-#   4. Environ 20 % de l'écart brut (-274 g) est dû au profil socio-économique
-#      des fumeuses (biais de variable omise corrigé par les contrôles).
-#   5. L'effet est plus marqué pour les mères plus âgées, les naissances de
-#      rang >= 2 et les mères blanches.
-# Limites : données observationnelles (causalité non démontrée), absence de la
-# durée de gestation (canal principal), du revenu, de l'IMC et de la prise de
-# poids, tabac auto-déclaré, R² modeste (11 %), forme fonctionnelle imparfaite
-# (RESET), données anciennes d'un seul État.
-# Recommandations : (i) santé publique : programmes d'aide au sevrage
-# tabagique ciblés dès la 1re visite prénatale, en priorité pour les femmes
-# jeunes, non mariées et peu diplômées où la prévalence est la plus élevée
-# (32,5 % chez les non mariées) ; (ii) toute réduction de la consommation est
-# utile (dose-réponse) ; (iii) recherche : utiliser des données récentes
-# (CDC Natality), des méthodes quasi-expérimentales (hausses de taxes sur le
-# tabac comme instrument, comparaisons entre frères et sœurs) et inclure la
-# durée de gestation pour décomposer les canaux.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 10) : tabac ≈ -230 g, dose-dépendant et robuste ; limites : données observationnelles, gestation absente ; cibler l'aide au sevrage.
 
 # -----------------------------------------------------------------------------
 # SECTION 11 — ACM sur les variables qualitatives
@@ -1038,39 +728,7 @@ print(fviz_contrib(res_mca, choice = "var", axes = 1, top = 12, fill = C_NON, co
                    title = "ACM : contributions des modalités à Dim1 (%)"))
 dev.off()
 
-# ---------------------------------------------------------------------------
-# RÉPONSE — SECTION 11 : ANALYSE DES CORRESPONDANCES MULTIPLES (ACM)
-# Variables qualitatives actives (Q = 11, K = 29 modalités, n = 4 600) : intensité
-# du tabac, mariage, mère blanche, hispanique, née à l'étranger, alcool, premier
-# enfant, trimestre de 1re visite, faible poids, classe d'études, classe d'âge.
-# Inertie totale = (K - Q) / Q = 1,636. Valeurs propres : Dim1 = 0,225 (13,7 %),
-# Dim2 = 0,130 (7,9 %), Dim3 = 0,122 (7,4 %). Les pourcentages bruts sont
-# faibles, comme toujours en ACM (codage disjonctif) ; avec la correction de
-# Benzécri, Dim1 représente 86,4 % et Dim2 7,2 % de l'inertie « utile ». Six
-# dimensions dépassent l'inertie moyenne 1/Q = 0,091.
-#   * Dim1 = axe de PRÉCARITÉ SOCIALE. Contributions principales : non mariée
-#     (17,2 %), âge < 20 ans (15,4 %), études < 12 ans (15,1 %), non blanche
-#     (8,5 %), mariée (7,3 %), 1re visite au 2e trimestre (6,3 %), études 16+
-#     (5,1 %). Rapports de corrélation η² : mariage 0,61, études 0,52, âge 0,45,
-#     suivi prénatal 0,36, origine 0,25, tabac 0,13. Le côté positif regroupe
-#     mères jeunes, non mariées, peu diplômées, suivies tardivement ; le côté
-#     négatif mères mariées, diplômées, de 35 ans et plus, suivies au 1er trimestre.
-#   * Dim2 = axe MIGRATOIRE / ORIGINE : née à l'étranger (contribution 35,3 %,
-#     η² = 0,53) et hispanique (contribution 35,2 %, η² = 0,52).
-# Lien avec la question étudiée : les modalités de tabagisme (1-5, 6-10 et 11+
-# cig/j) et le faible poids (PFN_oui : 0,88 ; -0,81) se situent du côté
-# « précarité » de Dim1 et dans le quadrant négatif de Dim2, très près les uns
-# des autres et de la consommation d'alcool, alors que « 0 cig/j » et « poids
-# normal » sont près de l'origine (profil moyen). L'ACM confirme donc que tabac,
-# faible poids et désavantage social forment un même profil, ce qui illustre
-# visuellement le risque de confusion traité en sections 6-7.
-# Limites : l'ACM est descriptive (proximités, pas de causalité) ; les modalités
-# rares (aucune visite, hispanique, alcool) ont des coordonnées extrêmes et une
-# qualité de représentation faible (cos² < 0,1) ; la discrétisation de l'âge et
-# des études fait perdre de l'information.
-# Figures : 11_ACM_eboulis, 11_ACM_modalites, 11_ACM_eta2_variables,
-# 11_ACM_contributions_dim1.
-# ---------------------------------------------------------------------------
+# RÉPONSE (section 11) : Dim1 = précarité sociale, Dim2 = origine ; tabac et faible poids du côté précarité (confusion sociale).
 
 write_json(RESULTS, file.path(TAB, "results_R.json"), auto_unbox = TRUE, digits = 8, pretty = TRUE)
 cat("\nTerminé. Figures :", length(list.files(FIG)), "; tableaux :", length(list.files(TAB)), "\n")
