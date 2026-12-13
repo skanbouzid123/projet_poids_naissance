@@ -364,6 +364,13 @@ fq_df = pd.DataFrame({"Variable": fq.variable.map(vlab), "Modalité": fq.modalit
                       "Effectif": [f(x, 0) for x in fq.effectif], "%": [f(x * 100, 1) for x in fq.frequence]})
 half = len(fq_df) // 2 + 1
 H.append(f"""
+<h2 class="sec">Conclusion du chapitre</h2>
+<p>Ce chapitre a présenté les données <code>cattaneo2</code> (4 642 naissances uniques en Pennsylvanie), la
+variable étudiée (poids de naissance), la variable explicative principale (tabagisme maternel et son intensité)
+et six hypothèses sur le sens des relations. L'audit a mis au jour des zéros codant des non-réponses et quelques
+incohérences, recodés en valeurs manquantes ; les valeurs extrêmes plausibles ont été conservées. Les modèles
+principaux reposent sur 4 589 observations complètes (98,9 % de l'échantillon), ce qui limite le risque de
+biais de sélection.</p>
 <h1 class="chap" data-n="2">Analyse descriptive et bivariée</h1>
 <h2 class="sec">Statistiques descriptives</h2>
 <p><b>La variable Y.</b> Le poids de naissance a une moyenne de {f(bw['mean'],1)} g, une médiane de
@@ -384,17 +391,11 @@ la théorie asymptotique — mais justifie le recours à des méthodes robustes 
 Le nombre de visites prénatales (moyenne {f(desc.loc['nprenatal','mean'],1)}) est concentré entre 9 et
 13 mais présente quelques valeurs extrêmes (jusqu'à 40). Le rang de naissance et l'intervalle
 intergénésique sont fortement asymétriques à droite.</p>
-{fig("03_histogrammes_quanti.png", "Histogrammes des variables quantitatives",
-     "les distributions de l'âge sont unimodales et légèrement étalées vers la droite ; les études forment des pics aux diplômes (12 et 16 ans) ; le rang de naissance et l'intervalle intergénésique sont très asymétriques, ce qui plaide pour ne pas les utiliser de façon linéaire en régression.")}
-{fig("03_boxplots_quanti.png", "Boîtes à moustaches du poids, de l'âge, des études et des visites",
-     "les points orange signalent les valeurs au-delà de 1,5 fois l'écart interquartile. Le poids a beaucoup de valeurs atypiques basses, le nombre de visites des valeurs atypiques des deux côtés ; ces observations sont plausibles et conservées.")}
 <p><b>Variables qualitatives.</b> {f(share_smk*100,1)} % des mères fument : 4,3 % de 1 à 5 cigarettes par jour,
 7,3 % de 6 à 10 et 7,0 % 11 ou plus. 70,0 % des mères sont mariées, 43,8 % accouchent de leur premier enfant,
 80,1 % ont eu leur première visite prénatale dès le premier trimestre et 84,1 % sont blanches. Les groupes
 « alcool » (3,2 %), « hispanique » (3,4 %), « née à l'étranger » (5,3 %) et « aucune visite » (1,5 %) sont
 petits, ce qui limitera la précision des estimations correspondantes.</p>
-<div class="two">{table(fq_df.iloc[:half], "Fréquences des variables qualitatives (1/2)")}
-{table(fq_df.iloc[half:], "Fréquences des variables qualitatives (2/2)")}</div>
 {fig("03_barres_binaires.png", "Fréquence des caractéristiques binaires",
      "chaque barre donne la part des naissances présentant la caractéristique ; près d'une mère sur cinq fume, alors que l'alcool et le faible poids concernent moins de 7 % des naissances.", 70)}
 """)
@@ -416,8 +417,7 @@ fumeuses cumulent des caractéristiques elles-mêmes associées à un poids plus
 risque de biais de variable omise discuté en section 3.2.</p>
 {fig("04_heatmap_correlations.png", "Matrice de corrélation de Pearson des variables explicatives",
      "les cases rouges indiquent des corrélations positives, les bleues des corrélations négatives ; l'intensité de la couleur mesure la force du lien. Les blocs « âges » et « études » des deux parents ressortent nettement ; les corrélations du tabac avec les autres variables restent modérées (|r| < 0,25).", 80)}
-<div class="two">{table(top_df, "Les dix corrélations les plus fortes entre variables explicatives")}
-{table(vif_df, "Facteurs d'inflation de la variance (VIF)", "Régression de bweight sur toutes les variables, cas complets.")}</div>
+<div class="narrow">{table(vif_df, "Facteurs d'inflation de la variance (VIF)", "Régression de bweight sur toutes les variables, cas complets.")}</div>
 <p><b>Multicollinéarité.</b> Tous les VIF sont inférieurs à 3 (maximum {f(vif.VIF.max(),2)} pour l'âge de la
 mère), bien en dessous des seuils d'alerte usuels (5 ou 10). Il n'y a donc pas de multicollinéarité
 gênante. Par prudence, le rang de naissance n'est pas introduit avec l'indicatrice « premier enfant », et
@@ -465,12 +465,17 @@ mariage (+{f(bv.loc['mmarried','valeur'],0)} g), la précocité du suivi (+{f(bv
 l'alcool ({f(bv.loc['alcohol','valeur'],0)} g). Ces comparaisons restent bivariées : comme les fumeuses sont plus
 souvent non mariées et moins diplômées, l'écart de −275 g mélange l'effet du tabac et celui de ces
 caractéristiques. La régression multiple permet de les séparer.</p>
-{fig("05_nuages_bweight_quanti.png", "Poids de naissance en fonction de l'âge, des études et du nombre de visites",
-     "chaque point est une naissance ; la courbe LOWESS (orange) résume la tendance locale. Le poids augmente légèrement avec l'âge et les études puis se stabilise ; il augmente nettement avec le nombre de visites jusqu'à environ 12, ce qui reflète en partie la durée de la grossesse (une naissance prématurée laisse moins de temps pour les visites).")}
 """)
 
 f_age = s6["F_age"]
 H.append(f"""
+<h2 class="sec">Conclusion du chapitre</h2>
+<p>Le poids de naissance moyen est de {f(bw['mean'],0)} g, avec une distribution asymétrique à gauche. Les bébés de
+fumeuses ({f(share_smk*100,1)} % des mères) pèsent {f(abs(s5['diff']),0)} g de moins en moyenne, et le poids baisse
+à chaque palier d'intensité. Mais les fumeuses sont aussi plus jeunes, moins souvent mariées et moins diplômées,
+et les variables explicatives sont corrélées entre elles sans multicollinéarité gênante (VIF &lt; 3). L'écart
+brut mélange donc l'effet du tabac et celui du profil des fumeuses : c'est ce que la modélisation multivariée
+du chapitre suivant permet de démêler.</p>
 <h1 class="chap" data-n="3">Modélisation économétrique</h1>
 <h2 class="sec">Analyse de régression</h2>
 <p><b>Spécification.</b> On estime par MCO le modèle linéaire
@@ -507,8 +512,6 @@ facteurs génétiques non observés. Le modèle est néanmoins globalement très
 {f(fits.loc['M3_complet','F'],1)}, p &lt; 0,001), et le test F emboîté de M3 contre M1
 (F = {f(s6['F_nested_M3_M1'][0],1)}, p &lt; 0,001) montre que les contrôles sont conjointement significatifs.
 L'AIC baisse de M1 à M3.</p>
-{fig("06_coefficients_M3.png", "Coefficients du modèle M3 et intervalles de confiance à 95 %",
-     "un coefficient dont l'intervalle ne coupe pas la ligne verticale du zéro est significatif à 5 %. Le tabac, le premier enfant et la première visite précoce (à nombre de visites donné) sont associés à un poids plus faible ; l'origine blanche, le nombre de visites et le mariage à un poids plus élevé.", 78)}
 <p><b>Relation dose-réponse (M4).</b> Par rapport aux non-fumeuses, l'écart de poids ajusté est de
 {f(dose.coef[0],1)} g pour 1 à 5 cigarettes par jour, {f(dose.coef[1],1)} g pour 6 à 10 et {f(dose.coef[2],1)} g
 pour 11 ou plus. L'égalité des trois coefficients est rejetée (F = {f(s6['F_equal_dose'][0],2)},
@@ -530,14 +533,13 @@ dg = pd.DataFrame({"Test": diag.index, "Statistique": [f(x, 2) for x in diag.sta
 H.append(f"""
 <h2 class="sec">Diagnostics statistiques et biais potentiels</h2>
 <p><b>Hypothèses du modèle linéaire.</b> Les tests de Breusch-Pagan et de White rejettent
-l'homoscédasticité (voir le tableau des tests ci-dessous) : la variance des résidus dépend des régresseurs. Les coefficients MCO
+l'homoscédasticité (LM = {f(s7['BP'][0],1)} et {f(s7['White'][0],1)}, p &lt; 0,001) : la variance des résidus dépend des régresseurs. Les coefficients MCO
 restent sans biais, mais leurs erreurs-types usuelles sont incorrectes ; c'est pourquoi toutes les
 inférences utilisent des erreurs-types robustes HC1. Le test RESET de Ramsey (F = {f(s7['RESET'][0],2)},
 p &lt; 0,001) indique que la forme fonctionnelle linéaire n'est pas parfaite (relations non linéaires, en
 particulier avec le nombre de visites). Les résidus ne sont pas normaux (asymétrie gauche), ce qui est sans
 gravité avec n = 4 589.</p>
-<div class="two">{table(dg, "Tests de spécification du modèle M3")}
-{table(rb_df, "Sensibilité de l'effet du tabac aux spécifications et méthodes")}</div>
+<div>{table(rb_df, "Sensibilité de l'effet du tabac aux spécifications et méthodes")}</div>
 {fig("07_diagnostics_residus.png", "Diagnostics des résidus du modèle M3",
      "à gauche, la dispersion des résidus n'est pas constante et quelques résidus très négatifs (bébés beaucoup plus légers que prévu) apparaissent ; au centre, la queue gauche des résidus s'écarte de la droite normale ; à droite, les points orange ont une distance de Cook supérieure à 4/n et combinent un levier ou un résidu élevé.")}
 <p><b>1) Biais de variable omise.</b> Le coefficient du tabac passe de {f(s6['coef_smoke']['M1_simple'][0],1)} g
@@ -569,10 +571,9 @@ tous les niveaux de poids et plus marqué dans la queue basse (10e centile :
 {f(rb.set_index('specification').loc['M3 régression quantile q=0.1','effet_tabac'],1)} g) que pour le bébé médian
 ({f(rb.set_index('specification').loc['M3 régression quantile q=0.5','effet_tabac'],1)} g). Le tabac pèse donc
 particulièrement sur les bébés déjà les plus fragiles.</p>
-<div class="two">{fig("07_regression_quantile.png", "Effet du tabac selon le quantile du poids",
+<div class="narrow">{fig("07_regression_quantile.png", "Effet du tabac selon le quantile du poids",
      "la courbe orange donne l'effet estimé à chaque quantile, avec la bande de confiance à 95 % ; la ligne bleue est l'effet moyen MCO. L'effet est plus fort aux deux extrémités, surtout dans la queue basse.")}
-{fig("07_robustesse.png", "Sensibilité de l'effet estimé",
-     "toutes les estimations sont comprises entre environ −215 et −275 g, et aucun intervalle de confiance ne contient zéro.")}</div>
+</div>
 """)
 
 g = grp.copy()
@@ -615,18 +616,24 @@ l_df = pd.DataFrame({"Variable": [lab_short[i] for i in load.index],
                      **{f"Contrib. {c} (%)": [f(x, 1) for x in contrib_pca[c]] for c in ["CP1", "CP2", "CP3"]}})
 ms = s9["mean_scores_smoke"]
 H.append(f"""
+<h2 class="sec">Conclusion du chapitre</h2>
+<p>Toutes choses égales par ailleurs, le tabagisme maternel est associé à une baisse du poids de naissance
+d'environ {f(abs(b_s[0]),0)} g (modèle M3, IC à 95 % [{f(ci_lo,0)} ; {f(ci_hi,0)}] g), à un effet croissant avec
+le nombre de cigarettes et à un risque de faible poids presque doublé. Ce résultat résiste aux biais testés
+(variable omise, contrôle endogène, valeurs influentes, hétéroscédasticité) et à toutes les méthodes
+alternatives (entre −215 et −265 g). L'effet se retrouve dans les sous-groupes de taille suffisante ; il est
+plus marqué chez les mères plus âgées et pour les naissances de rang 2 ou plus.</p>
 <h1 class="chap" data-n="4">Analyses factorielles</h1>
 <h2 class="sec">Analyse en composantes principales (ACP)</h2>
 <p>L'ACP résume les liaisons entre les sept variables quantitatives (poids, âge et études de chaque parent,
 nombre de visites, rang de naissance). Les variables étant mesurées dans des unités différentes, l'ACP est
 <b>normée</b> (variables centrées-réduites), c'est-à-dire réalisée sur la matrice des corrélations ;
 n = {s9['n']} individus aux données complètes.</p>
-<div class="two">{table(e_df, "Valeurs propres et variance expliquée")}
-{fig("09_ACP_eboulis.png", "Éboulis des valeurs propres et variance cumulée",
-     "trois valeurs propres dépassent 1 (critère de Kaiser) et le coude de l'éboulis se situe après la troisième composante.")}</div>
+<div class="narrow">{table(e_df, "Valeurs propres et variance expliquée")}
+</div>
 <p><b>Dimensionnalité.</b> Les trois premières composantes ont une valeur propre supérieure à 1
 ({f(s9['eig'][0],3)}, {f(s9['eig'][1],3)} et {f(s9['eig'][2],3)}) et restituent ensemble
-{f(e.pct_cumule[2],1)} % de l'inertie ; on les retient (critère de Kaiser et coude de l'éboulis).</p>
+{f(e.pct_cumule[2],1)} % de l'inertie ; on les retient (critère de Kaiser).</p>
 {table(l_df, "Corrélations des variables avec les composantes et contributions")}
 <p><b>Interprétation des axes.</b> <b>CP1</b> ({f(s9['pct'][0],1)} %) est corrélée à l'âge et aux études des deux
 parents (corrélations entre 0,73 et 0,84) : c'est un axe de <i>maturité et de capital socio-économique du
@@ -635,18 +642,15 @@ couple</i>. <b>CP2</b> ({f(s9['pct'][1],1)} %) oppose le rang de naissance (0,81
 enfant. <b>CP3</b> ({f(s9['pct'][2],1)} %) est dominée par le poids de naissance (corrélation 0,78, contribution
 {f(contrib_pca.loc['bweight','CP3'],1)} %) et par le nombre de visites : c'est un axe de <i>santé
 néonatale</i>.</p>
-<div class="two">{fig("09_ACP_cercle_CP1_CP2.png", "Cercle des corrélations, plan CP1-CP2",
+<div class="narrow">{fig("09_ACP_cercle_CP1_CP2.png", "Cercle des corrélations, plan CP1-CP2",
      "les flèches longues sont bien représentées. Âges et études forment deux faisceaux proches de CP1 ; le rang pointe vers CP2 ; la flèche du poids (orange) est très courte : le poids est mal représenté sur ce plan.")}
-{fig("09_ACP_cercle_CP1_CP3.png", "Cercle des corrélations, plan CP1-CP3",
-     "sur le plan CP1-CP3, le poids devient bien représenté et se rapproche du nombre de visites, mais reste presque perpendiculaire aux variables démographiques.")}</div>
+</div>
 <p>Le poids de naissance est presque orthogonal au premier plan (cos² de {f(load.loc['bweight','CP1']**2,2)}
 sur CP1 et {f(load.loc['bweight','CP2']**2,2)} sur CP2) : il est peu lié linéairement aux caractéristiques
 démographiques des parents, ce qui confirme que sa variabilité provient d'autres facteurs (tabac, durée de
-gestation, génétique). Sur le plan des individus (figure ci-dessous), les fumeuses ont un score moyen de
+gestation, génétique). Sur le plan des individus, les fumeuses ont un score moyen de
 {f(ms['1'][0],2)} sur CP1 contre {f(ms['0'][0],2)} pour les non-fumeuses : elles sont en moyenne plus jeunes et
 moins diplômées, ce qui confirme les corrélations de la section 2.2.</p>
-{fig("09_ACP_individus.png", "Projection des individus sur le premier plan factoriel",
-     "chaque point est une naissance, colorée selon le statut tabagique ; les croix indiquent les centres de gravité. Celui des fumeuses (orange) est décalé vers la gauche de CP1 (parents plus jeunes et moins diplômés).", 62)}
 """)
 
 me = mca_eig.head(8).copy()
@@ -667,10 +671,9 @@ retenues (Q = {s11['Q']}, K = {s11['K']} modalités, n = {s11['n']}) : intensit�
 blanche, origine hispanique, naissance à l'étranger, alcool, premier enfant, trimestre de la première visite,
 faible poids, classe d'études et classe d'âge (ces deux dernières obtenues en discrétisant les variables
 quantitatives).</p>
-<div class="two">{table(me_df, "Valeurs propres de l'ACM",
+<div class="narrow">{table(me_df, "Valeurs propres de l'ACM",
        "% Benzécri : taux d'inertie corrigés, calculés sur les valeurs propres supérieures à 1/Q.")}
-{fig("11_ACM_eboulis.png", "Part d'inertie des dimensions de l'ACM",
-     "la première dimension se détache nettement ; les suivantes décroissent lentement, ce qui est typique de l'ACM.")}</div>
+</div>
 <p><b>Inertie.</b> L'inertie totale vaut (K − Q)/Q = {f((s11['K']-s11['Q'])/s11['Q'],3)}. La première dimension
 a une valeur propre de {f(s11['eig'][0],3)} ({f(s11['pct'][0],1)} % de l'inertie), la deuxième
 {f(s11['eig'][1],3)} ({f(s11['pct'][1],1)} %). Ces pourcentages bruts paraissent faibles, mais ils sont
@@ -692,13 +695,15 @@ même région du plan, du côté défavorisé de la dimension 1 et à proximité
 visuellement que tabac, faible poids et désavantage social forment un même profil. C'est précisément la
 confusion que la régression multiple a permis de démêler : une partie, mais une partie seulement, de
 l'association brute entre tabac et poids passe par ce profil social.</p>
-<div class="two">{fig("11_ACM_eta2_variables.png", "Rapports de corrélation des variables avec les deux premières dimensions",
-     "les variables situées à droite (mariage, études, âge) structurent la dimension 1 ; celles situées en haut (étranger, hispanique) la dimension 2 ; le tabac est lié modérément aux deux.")}
-{fig("11_ACM_contributions_dim1.png", "Contributions des modalités à la dimension 1",
-     "les modalités dépassant la ligne pointillée (contribution moyenne 100/K) sont celles qui donnent son sens à l'axe.")}</div>
 """)
 
 H.append(f"""
+<h2 class="sec">Conclusion du chapitre</h2>
+<p>L'ACP résume les variables quantitatives en trois axes ({f(e.pct_cumule[2],1)} % de l'inertie) : maturité et
+capital socio-économique du couple, taille de la famille opposée au suivi, santé néonatale. Le poids y apparaît
+presque indépendant des caractéristiques démographiques. L'ACM fait ressortir un axe de précarité sociale sur
+lequel se regroupent tabagisme, faible poids et désavantage social. Ces analyses descriptives illustrent le
+risque de confusion traité au chapitre 3, sans établir de lien causal.</p>
 <h1 class="chap" data-n="5">Discussion et limites</h1>
 <h2 class="sec">Discussion et interprétation</h2>
 <p>Les résultats convergent. D'abord, le tabagisme maternel est associé à une réduction du poids de naissance
@@ -739,6 +744,11 @@ fait perdre de l'information, et les modalités rares sont mal représentées.</
 """)
 
 H.append(f"""
+<h2 class="sec">Conclusion du chapitre</h2>
+<p>Les résultats convergent vers un effet négatif, dose-dépendant et robuste du tabagisme maternel, d'environ
+230 g, cohérent avec la littérature. Il ne peut toutefois pas être tenu pour strictement causal : les données sont
+observationnelles, la durée de gestation et plusieurs facteurs de confusion ne sont pas observés, et le tabac
+est auto-déclaré.</p>
 <h1 class="chap nonum">Conclusion générale et recommandations</h1>
 <p>Ce projet visait à mesurer l'effet du tabagisme maternel sur le poids de naissance et à en évaluer la
 robustesse. Sur 4 642 naissances de Pennsylvanie, les bébés de mères fumeuses pèsent en moyenne 275 g de moins ;
@@ -757,7 +767,7 @@ d'une même mère) pour établir la causalité.</p>
 """)
 
 H.append("""
-<h1 class="chap nonum">Bibliographie et source des données</h1>
+<h1 class="chap nonum flow">Bibliographie et source des données</h1>
 <ul class="refs">
 <li>Almond, D., Chay, K. Y. et Lee, D. S. (2005). The costs of low birth weight. <i>Quarterly Journal of
 Economics</i>, 120(3), 1031-1083.</li>
@@ -897,7 +907,7 @@ FONTS = "".join(
                             ("LMMono", "lmmono10-regular.otf", "normal", "normal")])
 
 CSS = """
-@page { size: A4; margin: 30mm 25mm 25mm 25mm;
+@page { size: A4; margin: 24mm 21mm 20mm 21mm;
   @top-left { content: string(runleft, first-except); font-size: 10pt; font-weight: bold; vertical-align: bottom;
               padding-bottom: 3pt; border-bottom: 0.6pt solid #000; }
   @top-right { content: string(runright, first-except); font-size: 10pt; font-weight: bold; vertical-align: bottom;
@@ -908,9 +918,9 @@ CSS = """
               font-weight: normal; font-variant: small-caps; text-transform: uppercase; font-size: 9.5pt; border: none; } }
 @page cover { margin: 12mm; @top-left { content: none; border: none; } @top-right { content: none; border: none; }
               @bottom-center { content: none; } }
-html { font-family: 'LMRoman', 'Latin Modern Roman', 'CMU Serif', serif; font-size: 12pt; color: #000; }
-body { line-height: 1.38; margin: 0; }
-p { text-align: justify; margin: 0 0 6pt; text-indent: 1.5em; hyphens: auto; orphans: 2; widows: 2; }
+html { font-family: 'LMRoman', 'Latin Modern Roman', 'CMU Serif', serif; font-size: 11pt; color: #000; }
+body { line-height: 1.3; margin: 0; }
+p { text-align: justify; margin: 0 0 4pt; text-indent: 1.5em; hyphens: auto; orphans: 2; widows: 2; }
 li p, td p, .tbl p, figcaption p { text-indent: 0; }
 a { color: inherit; text-decoration: none; }
 b, strong { font-weight: bold; }
@@ -957,14 +967,15 @@ ol.lof li.sep { height: 9pt; }
 
 /* Chapitres et sections */
 h1.chap { break-before: page; string-set: runleft attr(data-run-left);
-          font-size: 24pt; font-weight: bold; margin: 22mm 0 12mm; line-height: 1.25; }
-h1.chap .chapnum { display: block; font-size: 20pt; margin-bottom: 12mm; }
+          font-size: 21pt; font-weight: bold; margin: 6mm 0 7mm; line-height: 1.2; }
+h1.chap .chapnum { display: block; font-size: 17pt; margin-bottom: 5mm; }
 h1.chap .chaptitle { display: block; string-set: runright attr(data-run); }
 .chapstart .pagedjs_margin-top-left, .chapstart .pagedjs_margin-top-right,
 .chapstart .pagedjs_margin-top-left *, .chapstart .pagedjs_margin-top-right * { visibility: hidden; border-color: transparent; }
-h2.sec { font-size: 14.5pt; font-weight: bold; margin: 16pt 0 8pt; break-after: avoid; }
+h2.sec { font-size: 13pt; font-weight: bold; margin: 12pt 0 6pt; break-after: avoid; }
 h2.sec .secnum { display: inline-block; min-width: 2.4em; }
 h2.annex { margin-top: 18pt; }
+h1.chap.flow { break-before: auto; margin-top: 14mm; }
 ul, ol.q { margin: 4pt 0 8pt; padding-left: 1.6em; }
 ul { list-style: none; }
 ul > li { position: relative; }
@@ -973,20 +984,22 @@ ul li, ol li { margin: 2pt 0; text-align: justify; }
 .refs li { margin: 5pt 0; }
 
 /* Figures */
-figure { margin: 10pt auto 12pt; text-align: center; break-inside: avoid; }
-figure img { max-width: 100%; }
+figure { margin: 6pt auto 8pt; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 82mm; object-fit: contain; }
+.two figure img { max-height: 70mm; }
 figcaption { margin-top: 5pt; font-size: 10.5pt; text-align: center; }
 figcaption .fcap { display: block; font-weight: normal; margin-bottom: 2pt; }
-figcaption .fread { display: block; font-size: 9pt; text-align: justify; color: #222; }
+figcaption .fread { display: block; font-size: 8.5pt; text-align: justify; color: #222; }
 .src { color: #555; }
 
 /* Tableaux */
-.tbl { margin: 10pt 0 12pt; break-inside: avoid; }
+.tbl { margin: 6pt 0 8pt; break-inside: avoid; }
+.narrow { width: 72%; margin: 0 auto; }
 .tcap { text-indent: 0; text-align: center; font-size: 10.5pt; margin: 0 0 5pt; }
 .tnote { text-indent: 0; font-size: 9pt; color: #222; margin-top: 3pt; }
-table { border-collapse: collapse; width: 100%; font-size: 9.5pt; line-height: 1.25; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; line-height: 1.2; }
 th { border: 0.7pt solid #000; padding: 3pt 5pt; text-align: left; font-weight: bold; background: none; }
-td { border: 0.5pt solid #000; padding: 2.5pt 5pt; vertical-align: top; }
+td { border: 0.5pt solid #000; padding: 1.5pt 4pt; vertical-align: top; }
 .se { color: #444; font-size: 8.5pt; }
 .two { display: flex; gap: 12pt; align-items: flex-start; break-inside: avoid; }
 .two > * { flex: 1; min-width: 0; }
